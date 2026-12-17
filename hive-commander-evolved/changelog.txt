@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.9.1
+Date: 2026-12-17
+  Bugfixes:
+    - Fixed an error about a sprite rectangle that stopped the game from loading the mod. The destroyer used old image sizes.
+---------------------------------------------------------------------------------------------------
 Version: 1.9.0
 Date: 2026-12-17
 

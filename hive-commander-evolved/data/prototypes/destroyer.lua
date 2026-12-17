@@ -2,6 +2,7 @@
 -- Добавлено: звуки, смерть с дымом, плавание в воде/лаве, разрушение ландшафта.
 
 local shared = require("shared")
+local util = require("util")
 
 if not data.raw["unit"]["small-biter"] then return end
 local base_unit = data.raw["unit"]["small-biter"]
@@ -18,74 +19,30 @@ local TIERS = {
   { tier = "big",    scale_mult = 2.0, hp = 30000, speed = 0.11,  attack_range = 30, attack_cd = 20 },
 }
 
-local FILES = {
-  head           = { "__space-age__/graphics/entity/lavaslug/lavaslug-head-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-4.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-5.png" },
-  head_shadow    = { "__space-age__/graphics/entity/lavaslug/lavaslug-head-shadow-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-shadow-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-shadow-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-head-shadow-4.png" },
-  segment        = { "__space-age__/graphics/entity/lavaslug/lavaslug-segment-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-4.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-5.png" },
-  segment_shadow = { "__space-age__/graphics/entity/lavaslug/lavaslug-segment-shadow-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-shadow-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-shadow-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-segment-shadow-4.png" },
-  tail           = { "__space-age__/graphics/entity/lavaslug/lavaslug-tail-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-4.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-5.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-6.png" },
-  tail_shadow    = { "__space-age__/graphics/entity/lavaslug/lavaslug-tail-shadow-1.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-shadow-2.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-shadow-3.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-shadow-4.png",
-                     "__space-age__/graphics/entity/lavaslug/lavaslug-tail-shadow-5.png" },
-}
-
--- ── Хелперы ──
-local function lavaslug_layer(files, width, height, line_length, lines_per_file, shift, is_shadow, scale_mult, order)
-  return {
+-- Sizes, file lists and shifts come from Space Age's own sprite data, because
+-- they change between game versions. Same shift formula as the game's demolisher.
+local function lavaslug_layer(part, is_shadow, scale_mult, order)
+  local scale = 0.25 * (scale_mult or 1.0)
+  return util.sprite_load("__space-age__/graphics/entity/lavaslug/lavaslug-" .. part, {
     direction_count      = 128,
-    filenames            = files,
-    width                = width,
-    height               = height,
-    line_length          = line_length,
-    lines_per_file       = lines_per_file,
-    shift                = shift,
-    scale                = 0.25 * (scale_mult or 1.0),
-    draw_as_shadow       = is_shadow or false,
+    dice                 = 0,
+    scale                = scale,
+    multiply_shift       = scale * 2,
+    draw_as_shadow       = is_shadow,
     secondary_draw_order = order or 0,
+  })
+end
+
+local function part_layers(part, scale_mult, order)
+  return {
+    lavaslug_layer(part, false, scale_mult, order),
+    lavaslug_layer(part .. "-shadow", true, scale_mult, order),
   }
 end
 
-local function head_layers(scale_mult, order)
-  return {
-    lavaslug_layer(FILES.head,        610, 582, 4, 7, {0, -0.421875},       false, scale_mult, order),
-    lavaslug_layer(FILES.head_shadow, 806, 462, 4, 8, {0.78125, 0.0390625}, true,  scale_mult, order),
-  }
-end
-
-local function segment_layers(scale_mult, order)
-  return {
-    lavaslug_layer(FILES.segment,        558, 550, 4, 7, {0, -0.53125},         false, scale_mult, order),
-    lavaslug_layer(FILES.segment_shadow, 774, 394, 4, 8, {0.8828125, 0.09375},  true,  scale_mult, order),
-  }
-end
-
-local function tail_layers(scale_mult, order)
-  return {
-    lavaslug_layer(FILES.tail,        780, 594, 4, 6, {0, -0.1015625},        false, scale_mult, order),
-    lavaslug_layer(FILES.tail_shadow, 838, 550, 4, 7, {0.265625, 0.0859375},  true,  scale_mult, order),
-  }
-end
+local function head_layers(scale_mult, order)    return part_layers("head", scale_mult, order) end
+local function segment_layers(scale_mult, order) return part_layers("segment", scale_mult, order) end
+local function tail_layers(scale_mult, order)    return part_layers("tail", scale_mult, order) end
 
 local function dummy_attack(scale_mult, kind, order)
   local anim_layers

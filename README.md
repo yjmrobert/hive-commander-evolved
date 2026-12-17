@@ -18,6 +18,7 @@ Put the zip from [Releases](https://github.com/yjmrobert/hive-commander-evolved/
 
 - `./build.sh` writes the zip to `dist/`.
 - `tests/run.sh <factorio dir> <mod> ignored|rejected|hive` plays the mod headless with a test player. It needs Factorio 2.1.24 or later.
+- `tests/assets.py <factorio dir> <mod zip>` checks that every image and sound exists and is large enough, which a headless run does not notice.
 - `tests/server.sh <factorio dir> <mod dir> [extra mods dir]` checks saving and reloading on a private localhost server.
 
 ## Releasing a version

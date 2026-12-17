@@ -1,9 +1,10 @@
 #!/bin/bash
 # Usage: ci.sh <factorio dir> <mod zip>
-# Runs every role and fails on a failed check, a Lua error the mod hid, or a crash.
+# Checks every image and sound, then runs every role. Fails on a failed check, a Lua error the mod hid, or a crash.
 set -u
 F=$1; Z=$2; T=$(dirname "$0"); bad=0; O=$(mktemp); trap 'rm -f "$O"' EXIT
 export TICKS=${TICKS:-20000} LINES_MAX=100000
+python3 "$T/assets.py" "$F" "$Z" || bad=1
 for r in ignored rejected hive; do
   "$T/run.sh" "$F" "$Z" "$r" > "$O"; rc=$?
   p=$(grep -c PASS "$O"); f=$(grep -c FAIL "$O"); h=$(grep -c SWALLOWED "$O")
