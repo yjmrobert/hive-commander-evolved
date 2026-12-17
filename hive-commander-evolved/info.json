@@ -1,0 +1,13 @@
+{
+  "name": "Hive_Commander",
+  "version": "1.8.1",
+  "title": "Hive Commander",
+  "author": "Deablo, Klonan, Evan",
+  "license": "MIT",
+  "factorio_version": "2.0",
+  "dependencies": [
+    "base >= 2.0.0",
+    "space-age >= 2.0.0"
+  ],
+  "description": "Become the director of a biter hive.\n\nAbsorb wild biters at nests, expand your network, research hive tech, and command your swarm with full RTS control (selection, groups, move, attack, patrol).\n\nBarracks recruit base units. Mutation Altar upgrades them in bulk (5x -> 5x -> 3x). Pentapods upgrade to elites. Production queue with pause, cancel, and x1..x5 speed. Creep-only building rule. Fog of war with hard camera boundary. Hive Supremacy, pheromone lures, and 16 custom technology icons.\n\nRequires Space Age for pentapod units."
+}
