@@ -316,8 +316,6 @@ local function perform_upgrade(task)
   return true
 end
 
-local gui_tick_counter = 0
-
 function M.tick()
   local q_table = get_queues()
   for player_index, q in pairs(q_table) do
@@ -376,9 +374,7 @@ function M.tick()
     end
   end
 
-  gui_tick_counter = gui_tick_counter + 1
-  if gui_tick_counter >= GUI_REFRESH_INTERVAL then
-    gui_tick_counter = 0
+  if game.tick % GUI_REFRESH_INTERVAL == 0 then
     for player_index, _ in pairs(q_table) do
       local player = game.get_player(player_index)
       if player and player.valid then
@@ -389,22 +385,8 @@ function M.tick()
 end
 
 local function task_sprite(task)
-  local proto = prototypes.entity[task.unit_name]
-  if not proto then return nil end
-
-  local ok, icons = pcall(function() return proto.icons end)
-  if ok and type(icons) == "table" and icons[1] then
-    local ok2, entry = pcall(function() return icons[1] end)
-    if ok2 and type(entry) == "table" then
-      local ok3, icon = pcall(function() return entry.icon end)
-      if ok3 and icon then return icon end
-    end
-  end
-
-  local ok4, ic = pcall(function() return proto.icon end)
-  if ok4 and ic then return ic end
-
-  return nil
+  local path = "entity/" .. tostring(task.unit_name)
+  return helpers.is_valid_sprite_path(path) and path or nil
 end
 
 local function format_time(seconds)

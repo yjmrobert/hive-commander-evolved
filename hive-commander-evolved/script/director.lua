@@ -154,6 +154,16 @@ local function holding_count(player, item_name)
   return count
 end
 
+-- 2.1: quick bar slots are addressed by page and slot, and a slot can hold
+-- things other than an item filter.
+local function set_quick_bar_item(player, page, slot, item_name)
+  local current = player.get_quick_bar_slot(page, slot)
+  local name = current and current.filter and current.filter.name
+  if name ~= item_name then
+    player.set_quick_bar_slot(page, slot, item_name)
+  end
+end
+
 local function refill_loadout(player)
   if not (player and player.valid and M.is_player(player)) then return end
   local inv = player.get_main_inventory()
@@ -204,19 +214,12 @@ local function refill_loadout(player)
 
   for slot, item_name in ipairs(page1) do
     if slot <= 10 then
-      local current = player.get_quick_bar_slot(slot)
-      if not (current and current.name == item_name) then
-        player.set_quick_bar_slot(slot, item_name)
-      end
+      set_quick_bar_item(player, 1, slot, item_name)
     end
   end
   for slot, item_name in ipairs(page2) do
-    local global_slot = 10 + slot
-    if global_slot <= 20 then
-      local current = player.get_quick_bar_slot(global_slot)
-      if not (current and current.name == item_name) then
-        player.set_quick_bar_slot(global_slot, item_name)
-      end
+    if slot <= 10 then
+      set_quick_bar_item(player, 2, slot, item_name)
     end
   end
 end

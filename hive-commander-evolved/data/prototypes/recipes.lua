@@ -34,7 +34,7 @@ recipes[#recipes + 1] =
 {
   type = "recipe",
   name = "hm-chemical-conversion",
-  category = "chemistry",
+  categories = {"chemistry"},
   energy_required = 5,
   ingredients = {{type = "item", name = shared.items.pollution, amount = 5}},
   results = {{type = "item", name = shared.items.pollution_science_pack, amount = 1}},
@@ -49,7 +49,7 @@ recipes[#recipes + 1] =
 {
   type = "recipe",
   name = "hm-chemical-pause",
-  category = "chemistry",
+  categories = {"chemistry"},
   energy_required = 999999,
   ingredients = {},
   results = {},

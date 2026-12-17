@@ -1,6 +1,6 @@
-# Hive Commander
+# Hive Commander Evolved
 
-A Factorio 2.0 mod where you leave your engineer life behind and direct a biter hive. Built on top of a full integration of Hive Mind Reworked and Unit Control.
+A Factorio 2.1 mod where you leave your engineer life behind and direct a biter hive. Built on top of a full integration of Hive Mind Reworked and Unit Control.
 
 ## How it works
 
@@ -96,6 +96,7 @@ All 16 hive technologies use custom icons shipped with the mod.
 
 ## Credits
 
+- **Hive Commander** by Deablo — the mod this is a fork of.
 - **Hive Mind Reworked** — original mod, on which this build is based.
 - **Unit Control** by Klonan — full unit management integration.
 - **Space Age** by Wube — pentapod assets.

@@ -233,8 +233,6 @@ end
 
 -- ── Публичные хуки ─────────────────────────────────────────────────────────
 
-local chart_counter = 0
-
 function M.tick()
   local s = State.get()
   local hive_exists = has_any_hive()
@@ -255,24 +253,20 @@ function M.tick()
   end
 
   -- Периодический chart вокруг источников → память копится.
-  chart_counter = chart_counter + 1
-  if chart_counter >= CHART_INTERVAL then
-    chart_counter = 0
+  if game.tick % CHART_INTERVAL == 0 then
     chart_all_sources()
   end
 end
 
-local cached_sources = nil
-local source_refresh_counter = 0
-
 function M.tick_camera()
-  source_refresh_counter = source_refresh_counter + 1
-  if not cached_sources or source_refresh_counter >= PULL_INTERVAL then
-    source_refresh_counter = 0
-    cached_sources = gather_sources()
+  -- Kept in storage, not a local: it moves players, so a client that joins
+  -- mid-game has to work from the same list as the server.
+  local s = State.get()
+  if not s.fog_sources or game.tick % PULL_INTERVAL == 0 then
+    s.fog_sources = gather_sources()
   end
-  if cached_sources and #cached_sources > 0 then
-    constrain_players(cached_sources)
+  if #s.fog_sources > 0 then
+    constrain_players(s.fog_sources)
   end
 end
 

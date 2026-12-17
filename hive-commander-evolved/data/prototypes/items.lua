@@ -1,7 +1,7 @@
 local shared = require("shared")
 local space_age_assets = require("data.prototypes.space_age_assets")
 
-local science_proto  = data.raw["tool"]["automation-science-pack"]
+local science_proto  = data.raw["item"]["automation-science-pack"]
 local biter_proto    = data.raw["unit"]["small-biter"]
 local spawner_proto  = data.raw["unit-spawner"]["biter-spawner"]
 
@@ -82,7 +82,7 @@ local prototypes = {
     type = "item", name = shared.items.chemical_hive,
     localised_name = {"item-name." .. shared.items.chemical_hive},
     localised_description = build_cost_description(shared.build_costs[shared.entities.chemical_hive]),
-    icon = "__Hive_Commander__/graphics/entity/chemical-hive/chemical-hive.png",
+    icon = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png",
     icon_size = 256,
     subgroup = "production-machine", order = "z[hive]-ch[chemical-hive]",
     place_result = shared.entities.chemical_hive, stack_size = 10
@@ -158,7 +158,7 @@ prototypes[#prototypes + 1] = {
   name = "hm-hive-barracks",
   localised_name = {"item-name.hm-hive-barracks"},
   localised_description = build_cost_description(500),
-  icon = "__Hive_Commander__/graphics/entity/hive-barracks/hive-barracks.png",
+  icon = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png",
   icon_size = 256,
   subgroup = "production-machine",
   order = "z[hive]-e[barracks]",
@@ -170,7 +170,7 @@ prototypes[#prototypes + 1] = {
   name = "hm-mutation-altar",
   localised_name = {"item-name.hm-mutation-altar"},
   localised_description = build_cost_description(1000),
-  icon = "__Hive_Commander__/graphics/entity/mutation-altar/mutation-altar.png",
+  icon = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png",
   icon_size = 256,
   subgroup = "production-machine",
   order = "z[hive]-f[altar]",
@@ -182,7 +182,7 @@ prototypes[#prototypes + 1] = {
   name = "hm-toxic-growth",
   localised_name = {"item-name.hm-toxic-growth"},
   localised_description = build_cost_description(750),
-  icon = "__Hive_Commander__/graphics/entity/toxic-growth/toxic-growth.png",
+  icon = "__hive-commander-evolved__/graphics/entity/toxic-growth/toxic-growth.png",
   icon_size = 256,
   subgroup = "production-machine",
   order = "z[hive]-g[toxic-growth]",

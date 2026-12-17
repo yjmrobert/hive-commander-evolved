@@ -282,7 +282,7 @@ chemical_hive.energy_source = {type = "void"}
 chemical_hive.energy_usage = "1W"
 chemical_hive.crafting_categories = {"chemistry"}
 chemical_hive.crafting_speed = 1
-chemical_hive.icon = "__Hive_Commander__/graphics/entity/chemical-hive/chemical-hive.png"
+chemical_hive.icon = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png"
 chemical_hive.icon_size = 256
 chemical_hive.icons = nil
 
@@ -290,7 +290,7 @@ chemical_hive.light = {intensity = 0.4, size = 15, color = {r = 0, g = 1, b = 0}
 
 chemical_hive.graphics_set = {
     animation = {
-        filename = "__Hive_Commander__/graphics/entity/chemical-hive/chemical-hive.png",
+        filename = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png",
         width = 256, height = 256, scale = 0.5,
         frame_count = 1, line_length = 1,
         mipmap_count = 1,
@@ -298,7 +298,7 @@ chemical_hive.graphics_set = {
     working_visualisations = {
         {
             animation = {
-                filename = "__Hive_Commander__/graphics/entity/chemical-hive/chemical-hive.png",
+                filename = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png",
                 width = 256, height = 256, scale = 0.5,
                 frame_count = 1, line_length = 1,
                 draw_as_glow = true,
@@ -439,7 +439,7 @@ barracks.energy_source = {type = "void"}
 barracks.energy_usage = "1W"
 barracks.crafting_categories = {"chemistry"}
 barracks.crafting_speed = 1
-barracks.icon = "__Hive_Commander__/graphics/entity/hive-barracks/hive-barracks.png"
+barracks.icon = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png"
 barracks.icon_size = 256
 barracks.icons = nil
 
@@ -447,7 +447,7 @@ barracks.light = {intensity = 0.35, size = 15, color = {r = 0.8, g = 0.2, b = 1}
 
 barracks.graphics_set = {
     animation = {
-        filename = "__Hive_Commander__/graphics/entity/hive-barracks/hive-barracks.png",
+        filename = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png",
         width = 256, height = 256, scale = 0.5,
         frame_count = 1, line_length = 1,
         mipmap_count = 1,
@@ -455,7 +455,7 @@ barracks.graphics_set = {
     working_visualisations = {
         {
             animation = {
-                filename = "__Hive_Commander__/graphics/entity/hive-barracks/hive-barracks.png",
+                filename = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png",
                 width = 256, height = 256, scale = 0.5,
                 frame_count = 1, line_length = 1,
                 draw_as_glow = true,
@@ -485,7 +485,7 @@ altar.energy_source = {type = "void"}
 altar.energy_usage = "1W"
 altar.crafting_categories = {"chemistry"}
 altar.crafting_speed = 1
-altar.icon = "__Hive_Commander__/graphics/entity/mutation-altar/mutation-altar.png"
+altar.icon = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png"
 altar.icon_size = 256
 altar.icons = nil
 
@@ -493,7 +493,7 @@ altar.light = {intensity = 0.5, size = 15, color = {r = 0, g = 1, b = 0.4}}
 
 altar.graphics_set = {
     animation = {
-        filename = "__Hive_Commander__/graphics/entity/mutation-altar/mutation-altar.png",
+        filename = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png",
         width = 256, height = 256, scale = 0.5,
         frame_count = 1, line_length = 1,
         mipmap_count = 1,
@@ -501,7 +501,7 @@ altar.graphics_set = {
     working_visualisations = {
         {
             animation = {
-                filename = "__Hive_Commander__/graphics/entity/mutation-altar/mutation-altar.png",
+                filename = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png",
                 width = 256, height = 256, scale = 0.5,
                 frame_count = 1, line_length = 1,
                 draw_as_glow = true,
@@ -528,12 +528,12 @@ toxic_growth.localised_description = {"entity-description.hm-toxic-growth"}
 toxic_growth.minable = {mining_time = 0.5, result = "hm-toxic-growth"}
 toxic_growth.max_health = 500
 toxic_growth.inventory_size = 0
-toxic_growth.icon = "__Hive_Commander__/graphics/entity/toxic-growth/toxic-growth.png"
+toxic_growth.icon = "__hive-commander-evolved__/graphics/entity/toxic-growth/toxic-growth.png"
 toxic_growth.icon_size = 256
 toxic_growth.icons = nil
 
 toxic_growth.picture = {
-  filename = "__Hive_Commander__/graphics/entity/toxic-growth/toxic-growth-entity.png",
+  filename = "__hive-commander-evolved__/graphics/entity/toxic-growth/toxic-growth-entity.png",
   width    = 256,
   height   = 256,
   scale    = 0.5,

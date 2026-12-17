@@ -1,7 +1,7 @@
 local shared = require("shared")
 
 local MOD_ICON_SIZE = 256
-local ICON = "__Hive_Commander__/graphics/technology/"
+local ICON = "__hive-commander-evolved__/graphics/technology/"
 
 local function make_tech(name, icon_path, order, prerequisites, effects, icon_size)
   return

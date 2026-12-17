@@ -1,5 +1,6 @@
 local shared  = require("shared")
 local State   = require("script.state")
+local ToxicGrowth = require("script.toxic_growth")
 local Safe    = require("script.safe")
 local Hive    = require("script.hive")
 
@@ -165,18 +166,18 @@ local function ensure_labels(player)
   local pollution = flow[LABEL_NAME]
   if not pollution or not pollution.valid then
     pollution = flow.add{type = "label", name = LABEL_NAME, caption = ""}
-    Safe.call("labels.heading_font", function() pollution.style.font = "heading-1-label" end)
+    Safe.call("labels.heading_font", function() pollution.style.font = "heading-1" end)
   end
   local science = flow[SCIENCE_NAME]
   if not science or not science.valid then
     science = flow.add{type = "label", name = SCIENCE_NAME, caption = ""}
-    Safe.call("labels.heading_font", function() science.style.font = "heading-1-label" end)
+    Safe.call("labels.heading_font", function() science.style.font = "heading-1" end)
     science.style.left_margin = 10
   end
   local creatures = flow[CREATURE_NAME]
   if not creatures or not creatures.valid then
     creatures = flow.add{type = "label", name = CREATURE_NAME, caption = ""}
-    Safe.call("labels.heading_font", function() creatures.style.font = "heading-1-label" end)
+    Safe.call("labels.heading_font", function() creatures.style.font = "heading-1" end)
     creatures.style.left_margin = 10
   end
   return pollution, science, creatures
@@ -211,8 +212,7 @@ local function tick_player(player)
 
   local growth_stats = { count = 0, world_per_min = 0, hive_per_min = 0 }
   pcall(function()
-    local TG = require("script.toxic_growth")
-    growth_stats = TG.get_stats()
+    growth_stats = ToxicGrowth.get_stats()
   end)
 
   -- Тултип загрязнения — один блок, весь на ключах.

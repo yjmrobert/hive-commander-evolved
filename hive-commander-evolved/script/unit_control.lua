@@ -1142,8 +1142,6 @@ local set_map_settings = function()
     settings.path_finder.max_steps_worked_per_tick = 400
     settings.path_finder.max_clients_to_accept_any_new_request = 1000
     settings.path_finder.use_path_cache = false
-    settings.steering.moving.force_unit_fuzzy_goto_behavior = true
-    settings.steering.default.force_unit_fuzzy_goto_behavior = false
     settings.max_failed_behavior_count = 5
   end
 end
@@ -1379,12 +1377,12 @@ for i = 1, 9 do
 end
 
 unit_control.on_init = function()
-  global = global or {}
-  global.unit_control = global.unit_control or script_data
+  storage.unit_control = storage.unit_control or script_data
   set_map_settings()
 end
 
 unit_control.on_configuration_changed = function(configuration_changed_data)
+  storage.unit_control = storage.unit_control or script_data
   set_map_settings()
   reset_rendering()
   script_data.last_location = script_data.last_location or {}
@@ -1392,9 +1390,7 @@ unit_control.on_configuration_changed = function(configuration_changed_data)
 end
 
 unit_control.on_load = function()
-  global = global or {}
-  set_map_settings()
-  script_data = global.unit_control or script_data
+  script_data = storage.unit_control or script_data
 end
 
 return unit_control

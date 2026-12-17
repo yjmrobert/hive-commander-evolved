@@ -2,7 +2,8 @@ local util = require("util")
 
 local assets = {}
 
-local mod_prefix = "__Hive_Commander__/"
+-- Space Age is a required dependency, so its files are used in place.
+local mod_prefix = "__space-age__/"
 local entity_path = mod_prefix .. "graphics/entity/"
 local sound_path = mod_prefix .. "sound/enemies/wriggler/"
 

@@ -138,6 +138,7 @@ end
 -- ОБРАБОТКА GHOST-ПОСТАНОВКИ (Shift+LMB / drag)
 -- Списывает pollution + проверяет правило слизи.
 -- ============================================================
+-- Placing a ghost uses up no item, so a refused ghost refunds none.
 local function fulfill_ghost(ghost, player_index)
   if not (ghost and ghost.valid) then return end
   local ghost_name = ghost.ghost_name
@@ -162,8 +163,6 @@ local function fulfill_ghost(ghost, player_index)
      and not CREEP_EXCEPTIONS[ghost_name]
      and (not is_his or is_his_creep_gated)
      and not is_on_creep(ghost) then
-    local item_name = is_his_creep_gated and ghost_name or placed_entity_item(ghost_name)
-    refund(player_index, item_name)
     notify(player_index, {"message.hm-build-needs-creep"})
     ghost.destroy()
     return
@@ -177,7 +176,6 @@ local function fulfill_ghost(ghost, player_index)
 
   -- 4. Проверка препятствий.
   if placement_obstructed(ghost) then
-    refund(player_index, placed_entity_item(ghost_name))
     notify(player_index, {"message.hm-placement-obstructed"})
     ghost.destroy()
     return
@@ -188,7 +186,6 @@ local function fulfill_ghost(ghost, player_index)
   if cost > 0 then
     local ok, reason, info = Cost.consume(ghost.surface, ghost.position, cost, 0)
     if not ok then
-      refund(player_index, placed_entity_item(ghost_name))
       Cost.print_charge_failure(player_index, reason, info)
       ghost.destroy()
       return
@@ -209,6 +206,11 @@ end
 function M.on_built(event)
   local entity = event.entity or event.created_entity
   if not (entity and entity.valid) then return end
+
+  -- Every rule below (creep, pollution cost, workers) is for the hive only.
+  -- Without this check anything an engineer placed was destroyed on the spot.
+  if entity.force.name ~= shared.force_name then return end
+  local player_index = event.player_index
 
   -- hm-promote-node-marker: не ghost-ифицируем, обрабатывает promote.lua.
   if entity.name == "hm-promote-node-marker" then return end

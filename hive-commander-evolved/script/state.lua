@@ -3,7 +3,7 @@
 local M = {}
 
 function M.get()
-  local s = storage or global
+  local s = storage
   if not s.hive_reboot then
     s.hive_reboot =
     {

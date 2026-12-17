@@ -245,7 +245,7 @@ local function tick_chemical_hives(tick)
         if hive and hive.valid then
           local rec = hive.get_recipe()
           if rec and rec.name == "hm-chemical-conversion" then
-            local output_inv = hive.get_inventory(defines.inventory.assembling_machine_output)
+            local output_inv = hive.get_inventory(defines.inventory.crafter_output)
             if output_inv then
               local packs = output_inv.get_item_count(shared.items.pollution_science_pack)
               if packs > 0 then
@@ -254,7 +254,7 @@ local function tick_chemical_hives(tick)
               end
             end
 
-            local input_inv = hive.get_inventory(defines.inventory.assembling_machine_input)
+            local input_inv = hive.get_inventory(defines.inventory.crafter_input)
             if input_inv then
               local have = input_inv.get_item_count(shared.items.pollution)
               if have < 10 then
@@ -287,7 +287,7 @@ local function on_tick(event)
   if tick % 15 == 0 then
     for _, player in pairs(game.connected_players) do
       local opened = player.opened
-      if opened and opened.valid and (opened.name == shared.entities.hive_lab or opened.name == shared.entities.chemical_hive) then
+      if opened and opened.object_name == "LuaEntity" and opened.valid and (opened.name == shared.entities.hive_lab or opened.name == shared.entities.chemical_hive) then
         ensure_pause_frame(player, opened, opened.name == shared.entities.hive_lab)
       else
         local frame = player.gui.relative["hm-pause-gui"]

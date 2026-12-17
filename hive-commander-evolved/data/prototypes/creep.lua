@@ -21,7 +21,7 @@ creep.walking_sound = {}
 for k = 1, 8 do
   creep.walking_sound[k] =
   {
-    filename = "__Hive_Commander__/sound/creep/creep-0" .. k .. ".ogg"
+    filename = "__hive-commander-evolved__/sound/creep/creep-0" .. k .. ".ogg"
   }
 end
 

@@ -1,4 +1,20 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.9.0
+Date: 2026-12-17
+
+  Changes:
+    - Fork of Hive Commander 1.8.1 by Deablo, under a new name. Requires Factorio 2.1 and cannot be enabled together with the original.
+    - Uses the art and sounds of Space Age directly instead of bundling copies, which makes the download much smaller.
+  Bugfixes:
+    - Fixed that anything an engineer placed was destroyed and its item lost. The hive's creep and pollution rules now apply to the hive force only.
+    - Fixed refusal messages and refunds that never reached the hive player.
+    - Fixed that finished hives would have become minable on 2.1.
+    - Fixed that unit orders, selections and groups were not saved with the game.
+    - Fixed several counters that could desync a player joining mid-game.
+    - The per-tick GUI check now only looks at opened entities, since 2.1 can also return blueprint records there.
+    - Fixed that receding creep always left grass instead of the original ground.
+    - Fixed missing unit icons in the production queue and missing Toxic Growth numbers in the pollution tooltip.
+---------------------------------------------------------------------------------------------------
 Version: 1.8.1
 Date: 2026-10-20
 

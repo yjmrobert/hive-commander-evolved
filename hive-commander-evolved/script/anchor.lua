@@ -141,7 +141,7 @@ end
 local function complete(entity, hive_record)
   if not (entity and entity.valid) then return end
   if hive_record then hive_record.building_until_tick = nil end
-  Safe.call("anchor.minable_lock", function() entity.minable = false end)
+  Safe.call("anchor.minable_lock", function() entity.minable_flag = false end)
 
   -- Открываем Лабораторию и Химический улей при завершении постройки Улья!
   local force = entity.force

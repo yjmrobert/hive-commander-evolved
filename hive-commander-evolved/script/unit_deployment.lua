@@ -83,14 +83,15 @@ local check_deployer = function(entity)
   script_data.tick_check[check_tick] = script_data.tick_check[check_tick] or {}
   script_data.tick_check[check_tick][entity.unit_number] = entity
 
-  local inventory = entity.get_inventory(defines.inventory.assembling_machine_output)
+  local inventory = entity.get_inventory(defines.inventory.crafter_output)
   local contents = inventory.get_contents()
-  local entities = game.entity_prototypes
-  for name, count in pairs (contents) do
+  local entities = prototypes.entity
+  for _, item in pairs (contents) do
+    local name, count = item.name, item.count
     --Simplified way for now, maybe map item to entity later...
     local prototype = entities[name]
     if prototype then
-      deployed_count = deploy_unit(entity, prototype, count)
+      local deployed_count = deploy_unit(entity, prototype, count)
       if deployed_count > 0 and entity.valid then
         entity.remove_item{name = name, count = deployed_count}
       end
@@ -121,7 +122,7 @@ local on_tick = function(event)
 end
 
 local reinit_all_deployers = function()
-  local profiler = game.create_profiler()
+  local profiler = helpers.create_profiler()
   local machines = {}
   script_data.machines = machines
 
@@ -163,17 +164,18 @@ unit_deployment.events =
 }
 
 unit_deployment.on_init = function()
-  global.unit_deployment = global.unit_deployment or script_data
+  storage.unit_deployment = storage.unit_deployment or script_data
   reinit_all_deployers()
   setup_spawn_event()
 end
 
 unit_deployment.on_load = function()
-  script_data = global.unit_deployment or script_data
+  script_data = storage.unit_deployment or script_data
   setup_spawn_event()
 end
 
 unit_deployment.on_configuration_changed = function()
+  storage.unit_deployment = storage.unit_deployment or script_data
   reinit_all_deployers()
 end
 

@@ -85,7 +85,15 @@ local function place_organic_creep(entity, record, max_radius, attempts)
   record.creep_layer = layer
   record.creep_step  = step
 
-  if #tiles > 0 then surface.set_tiles(tiles, true) end
+  if #tiles > 0 then
+    -- Remember the ground under the creep, so receding puts it back.
+    local ground = {}
+    for i, t in ipairs(tiles) do
+      ground[i] = surface.get_hidden_tile(t.position) or surface.get_tile(t.position[1], t.position[2]).name
+    end
+    surface.set_tiles(tiles, true)
+    for i, t in ipairs(tiles) do surface.set_hidden_tile(t.position, ground[i]) end
+  end
   return placed > 0
 end
 
@@ -178,7 +186,7 @@ function M.recede_tick()
           end
           if not covered then
             local hidden
-            local ok, value = pcall(surface.get_hidden_tile, surface, {tx, ty})
+            local ok, value = pcall(surface.get_hidden_tile, {tx, ty})
             if ok and value then hidden = value end
             revert[#revert + 1] = {
               name = hidden or "grass-1",

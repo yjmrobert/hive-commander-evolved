@@ -1,7 +1,7 @@
 local util = require("util")
 
 util.path = function(str)
-  return "__Hive_Commander__/" .. str
+  return "__hive-commander-evolved__/" .. str
 end
 
 local is_sprite_def = function(array)
