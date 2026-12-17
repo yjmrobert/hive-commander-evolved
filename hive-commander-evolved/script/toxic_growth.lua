@@ -3,6 +3,7 @@
 local shared    = require("shared")
 local State     = require("script.state")
 local Force     = require("script.force")
+local Find = require("script.find")
 
 local M = {}
 
@@ -22,9 +23,7 @@ function M.get_stats()
   local count = 0
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
-      count = count + #surface.find_entities_filtered{
-        name = GROWTH_NAME,
-      }
+      count = count + #Find.by_name(surface, GROWTH_NAME)
     end
   end
 
@@ -43,9 +42,7 @@ function M.tick()
 
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
-      local growths = surface.find_entities_filtered{
-        name = GROWTH_NAME,
-      }
+      local growths = Find.by_name(surface, GROWTH_NAME)
       for _, growth in pairs(growths) do
         if growth and growth.valid then
           surface.pollute(growth.position, EMIT_AMOUNT)

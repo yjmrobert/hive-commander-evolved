@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.9.2
+Date: 2026-12-17
+  Optimizations:
+    - Fixed the game getting slower and choppier the more of the map the hive explored. The mod searched the whole map many times a second; it now remembers the results until something is built or dies.
+---------------------------------------------------------------------------------------------------
 Version: 1.9.1
 Date: 2026-12-17
   Bugfixes:

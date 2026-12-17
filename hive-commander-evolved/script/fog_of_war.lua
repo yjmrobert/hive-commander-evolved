@@ -12,6 +12,7 @@
 local shared = require("shared")
 local State  = require("script.state")
 local Force  = require("script.force")
+local Find = require("script.find")
 
 local M = {}
 
@@ -47,6 +48,10 @@ local MAX_CAM_DIST_SQ = MAX_CAM_DIST * MAX_CAM_DIST
 local PULL_STEP_TILES = 4
 local PULL_INTERVAL   = 6
 local CHART_INTERVAL  = 30
+
+-- Buildings that are not in the mod's own lists and have to be searched for.
+local SEARCHED_BUILDINGS = {"hm-hive-barracks", "hm-mutation-altar", "hm-chemical-hive"}
+local UNIT_TYPES = {"spider-unit", "unit"}
 
 local function dbg(msg)
   if not shared.feature_enabled("hm-debug-telemetry") then return end
@@ -88,22 +93,16 @@ local function gather_sources()
     end
   end
 
+  -- Whole-surface searches were most of a tick here; Find keeps their results.
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
-      for _, name in ipairs({"hm-hive-barracks", "hm-mutation-altar", "hm-chemical-hive"}) do
-        local found = surface.find_entities_filtered{force = force, name = name}
-        for _, e in pairs(found) do
+      for _, name in ipairs(SEARCHED_BUILDINGS) do
+        for _, e in pairs(Find.by_name(surface, name, force)) do
           list[#list + 1] = {pos = {x = e.position.x, y = e.position.y}, surface = surface, radius = VISION[name] or 50}
         end
       end
-      local units = surface.find_entities_filtered{force = force, type = "unit"}
-      for _, e in pairs(units) do
-        local r = VISION[e.name] or 16
-        list[#list + 1] = {pos = {x = e.position.x, y = e.position.y}, surface = surface, radius = r}
-      end
-      local spiders = surface.find_entities_filtered{force = force, type = "spider-unit"}
-      for _, e in pairs(spiders) do
-        local r = VISION[e.name] or 20
+      for _, e in pairs(Find.by_type(surface, UNIT_TYPES, force)) do
+        local r = VISION[e.name] or (e.type == "unit" and 16 or 20)
         list[#list + 1] = {pos = {x = e.position.x, y = e.position.y}, surface = surface, radius = r}
       end
     end
@@ -136,10 +135,9 @@ local function chart_around(force, src)
   end
 end
 
-local function chart_all_sources()
+local function chart_sources(sources)
   local force = Force.get_hive()
   if not force then return end
-  local sources = gather_sources()
   for _, src in ipairs(sources) do
     if src.surface and src.surface.valid then
       chart_around(force, src)
@@ -151,14 +149,8 @@ end
 
 local function has_any_hive()
   local force = Force.get_hive()
-  if not force then return false end
-  for _, surface in pairs(game.surfaces) do
-    if surface and surface.valid then
-      local found = surface.find_entities_filtered{force = force, name = shared.entities.hive}
-      if found and #found > 0 then return true end
-    end
-  end
-  return false
+  -- The force keeps a count per entity name, which costs nothing to read.
+  return force ~= nil and force.get_entity_count(shared.entities.hive) > 0
 end
 
 -- ── Разовая очистка карты ─────────────────────────────────────────────────
@@ -253,20 +245,20 @@ function M.tick()
   end
 
   -- Периодический chart вокруг источников → память копится.
-  if game.tick % CHART_INTERVAL == 0 then
-    chart_all_sources()
+  -- The camera limit below uses the same list, so the map is searched once
+  -- every half second instead of five times every tenth of a second.
+  if not s.fog_sources or game.tick % CHART_INTERVAL == 0 then
+    s.fog_sources = gather_sources()
+    chart_sources(s.fog_sources)
   end
 end
 
 function M.tick_camera()
-  -- Kept in storage, not a local: it moves players, so a client that joins
-  -- mid-game has to work from the same list as the server.
-  local s = State.get()
-  if not s.fog_sources or game.tick % PULL_INTERVAL == 0 then
-    s.fog_sources = gather_sources()
-  end
-  if #s.fog_sources > 0 then
-    constrain_players(s.fog_sources)
+  -- The list is kept in storage, not a local: it moves players, so a client
+  -- that joins mid-game has to work from the same list as the server.
+  local sources = State.get().fog_sources
+  if sources and #sources > 0 and game.tick % PULL_INTERVAL == 0 then
+    constrain_players(sources)
   end
 end
 

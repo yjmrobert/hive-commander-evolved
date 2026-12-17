@@ -13,6 +13,7 @@
 local shared    = require("shared")
 local State     = require("script.state")
 local Force     = require("script.force")
+local Find = require("script.find")
 
 local M = {}
 
@@ -65,7 +66,7 @@ function M.tick_regen()
   -- поверхности приемлемо, т.к. технология обычно исследуется поздно.
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
-      local units = surface.find_entities_filtered{force = force, type = "unit"}
+      local units = Find.by_type(surface, {"unit"}, force)
       for _, u in pairs(units) do
         if u.valid and u.health and u.max_health and u.health < u.max_health then
           local heal = u.max_health * frac

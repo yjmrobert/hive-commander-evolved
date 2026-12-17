@@ -4,6 +4,7 @@
 --   2. 0.1% от текущего общего загрязнения (медленный, но постоянный).
 
 local shared = require("shared")
+local Find = require("script.find")
 
 local M = {}
 
@@ -39,7 +40,7 @@ end
 local function find_all_storage_chests()
   local result = {}
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then result[#result + 1] = chest end
     end

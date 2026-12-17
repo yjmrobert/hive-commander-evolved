@@ -5,12 +5,13 @@ local Cost    = require("script.cost")
 local Hive    = require("script.hive")
 local Network = require("script.network")
 local SurfaceActivity = require("script.surface_activity")
+local Find = require("script.find")
 
 local M = {}
 
 local function find_storage_chest()
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     if chests and chests[1] then return chests[1] end
   end
   return nil

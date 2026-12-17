@@ -9,6 +9,7 @@ local State     = require("script.state")
 local Force     = require("script.force")
 local Telemetry = require("script.telemetry")
 local Safe      = require("script.safe")
+local Find = require("script.find")
 
 local M = {}
 
@@ -240,10 +241,7 @@ local function rebuild_cache()
   local hive_force = Force.get_hive()
   if hive_force and game then
     for _, surface in pairs(game.surfaces) do
-      local hives = surface.find_entities_filtered{
-        name  = shared.entities.hive,
-        force = hive_force,
-      }
+      local hives = Find.by_name(surface, shared.entities.hive, hive_force)
       for _, hive in pairs(hives) do
         if hive and hive.valid and hive.unit_number and not seen[hive.unit_number] then
           -- World-scan found a hive that's not in any player bucket.
@@ -312,10 +310,7 @@ local function rebuild_labs_cache()
   local hive_force = Force.get_hive()
   if hive_force and game then
     for _, surface in pairs(game.surfaces) do
-      local labs = surface.find_entities_filtered{
-        name  = shared.entities.hive_lab,
-        force = hive_force,
-      }
+      local labs = Find.by_name(surface, shared.entities.hive_lab, hive_force)
       for _, lab in pairs(labs) do
         if lab.valid and lab.unit_number and not seen[lab.unit_number] then
           seen[lab.unit_number] = true

@@ -41,13 +41,14 @@ local ToxicGrowth = require("script.toxic_growth")
 local ToxicGrowthGUI = require("script.toxic_growth_gui")
 local DestroyerTail = require("script.destroyer_tail")
 local SummonDemolisher = require("script.summon_demolisher")
+local Find = require("script.find")
 
 local CREATURE_NAME = "hm-creature-small-biter"
 
 local function find_all_storage_chests()
   local result = {}
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then result[#result + 1] = chest end
     end
@@ -147,13 +148,13 @@ local function auto_track_missing_nodes()
   local s = State.get()
   for _, surface in pairs(game.surfaces) do
     if SurfaceActivity.is_active(surface) then
-      local nodes = surface.find_entities_filtered{name = shared.entities.hive_node, force = shared.force_name}
+      local nodes = Find.by_name(surface, shared.entities.hive_node, shared.force_name)
       for _, node in pairs(nodes) do
         if node and node.valid and node.unit_number and not s.hive_nodes[node.unit_number] then
           Hive.track_node(node)
         end
       end
-      local labs = surface.find_entities_filtered{name = shared.entities.hive_lab, force = shared.force_name}
+      local labs = Find.by_name(surface, shared.entities.hive_lab, shared.force_name)
       for _, lab in pairs(labs) do
         if lab and lab.valid and lab.unit_number and not s.hive_labs[lab.unit_number] then
           Hive.track_lab(lab)
@@ -240,7 +241,7 @@ local function tick_chemical_hives(tick)
 
   for _, surface in pairs(game.surfaces) do
     if SurfaceActivity.is_active(surface) then
-      local hives = surface.find_entities_filtered{name = shared.entities.chemical_hive, force = shared.force_name}
+      local hives = Find.by_name(surface, shared.entities.chemical_hive, shared.force_name)
       for _, hive in pairs(hives) do
         if hive and hive.valid then
           local rec = hive.get_recipe()

@@ -1,6 +1,7 @@
 -- Pollution arithmetic, build cost, and the consume / charge / refund flow.
 local shared  = require("shared")
 local State   = require("script.state")
+local Find = require("script.find")
 
 local M = {}
 
@@ -8,7 +9,7 @@ local M = {}
 local function find_all_storage_chests()
   local result = {}
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then result[#result + 1] = chest end
     end
@@ -122,7 +123,7 @@ end
 function M.total_pollution()
   local total = 0
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then
         local inv = chest.get_inventory(defines.inventory.chest)

@@ -3,6 +3,7 @@ local State   = require("script.state")
 local ToxicGrowth = require("script.toxic_growth")
 local Safe    = require("script.safe")
 local Hive    = require("script.hive")
+local Find = require("script.find")
 
 local M = {}
 local FLOW_NAME    = "hm-pollution-flow"
@@ -20,7 +21,7 @@ local COLOR_EMPTY   = {r = 1.00, g = 0.35, b = 0.35, a = 1}
 local function count_in_chests_creatures()
   local total = 0
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then
         local inv = chest.get_inventory(defines.inventory.chest)
@@ -34,7 +35,7 @@ end
 local function count_in_chests_pollution()
   local total = 0
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then
         local inv = chest.get_inventory(defines.inventory.chest)
@@ -48,7 +49,7 @@ end
 local function count_in_chests_science()
   local total = 0
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     for _, chest in pairs(chests) do
       if chest and chest.valid then
         local inv = chest.get_inventory(defines.inventory.chest)
@@ -140,7 +141,7 @@ end
 local function count_chemical_hives()
   local total = 0
   for _, surface in pairs(game.surfaces) do
-    total = total + #surface.find_entities_filtered{name = shared.entities.chemical_hive, force = shared.force_name}
+    total = total + #Find.by_name(surface, shared.entities.chemical_hive, shared.force_name)
   end
   return total
 end

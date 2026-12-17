@@ -1,6 +1,7 @@
 -- Чит-меню для разработки. Открывается F8.
 
 local shared = require("shared")
+local Find = require("script.find")
 
 local M = {}
 
@@ -14,7 +15,7 @@ end
 
 local function find_chest()
   for _, surface in pairs(game.surfaces) do
-    local chests = surface.find_entities_filtered{name = shared.entities.hive_storage}
+    local chests = Find.by_name(surface, shared.entities.hive_storage)
     if chests and chests[1] then return chests[1] end
   end
   return nil
