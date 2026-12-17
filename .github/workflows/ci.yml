@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mod
-          path: dist/*.zip
+          path: dist/hive-commander-evolved_*.zip
           if-no-files-found: error
 
   publish:
