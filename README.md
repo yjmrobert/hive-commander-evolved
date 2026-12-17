@@ -20,6 +20,14 @@ Put the zip from [Releases](https://github.com/yjmrobert/hive-commander-evolved/
 - `tests/run.sh <factorio dir> <mod> ignored|rejected|hive` plays the mod headless with a test player. It needs Factorio 2.1.24 or later.
 - `tests/server.sh <factorio dir> <mod dir> [extra mods dir]` checks saving and reloading on a private localhost server.
 
+## Releasing a version
+
+1. Set the new version in `hive-commander-evolved/info.json` and add an entry for it at the top of `changelog.txt`.
+2. Commit and push to `main`, and wait for the tests to pass.
+3. Push a matching tag: `git tag v1.9.1 && git push origin v1.9.1`.
+
+GitHub Actions tests the tagged version again, then uploads it to the mod portal and creates the GitHub release. This needs a repository secret named `FACTORIO_API_KEY`, holding a key from [factorio.com/profile](https://factorio.com/profile) with the "ModPortal: Upload Mods" usage. To check the key without publishing, run the CI workflow by hand from the Actions tab.
+
 ## Credits and license
 
 MIT, see [license.txt](hive-commander-evolved/license.txt). Built on Hive Commander by Deablo, Hive Mind Reworked by Stalin, and Unit Control by Klonan. Art and sounds from Space Age belong to Wube Software and are used from the installed game, not included here.
