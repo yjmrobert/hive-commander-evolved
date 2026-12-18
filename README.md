@@ -29,7 +29,7 @@ Put the zip from [Releases](https://github.com/yjmrobert/hive-commander-evolved/
 2. Commit and push to `main`, and wait for the tests to pass.
 3. Push a matching tag: `git tag v1.9.1 && git push origin v1.9.1`.
 
-GitHub Actions tests the tagged version again, then uploads it to the mod portal and creates the GitHub release. This needs a repository secret named `FACTORIO_API_KEY`, holding a key from [factorio.com/profile](https://factorio.com/profile) with the "ModPortal: Upload Mods" usage. To check the key without publishing, run the CI workflow by hand from the Actions tab.
+GitHub Actions tests the tagged version again, then uploads it to the mod portal and creates the GitHub release. It also puts `portal-description.md` on the mod's portal page, which needs the key to have the "ModPortal: Edit Mods" usage as well; running the CI workflow by hand on `main` does the same without a release. This needs a repository secret named `FACTORIO_API_KEY`, holding a key from [factorio.com/profile](https://factorio.com/profile) with the "ModPortal: Upload Mods" usage. To check the key without publishing, run the CI workflow by hand from the Actions tab.
 
 ## Credits and license
 
