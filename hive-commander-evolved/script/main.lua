@@ -23,7 +23,6 @@ local Anchor    = require("script.anchor")
 local Promote   = require("script.promote")
 local Reconcile = require("script.reconcile")
 local Guidance  = require("script.guidance")
-local ForbiddenZone = require("script.forbidden_zone")
 local Cost      = require("script.cost")
 
 local UControl = require("script.unit_control")
@@ -133,7 +132,6 @@ local function on_tick(event)
   Director.process_pending_gui_opens()
   local tick = event.tick
   Fog.tick()
-  Fog.tick_camera()
   Telemetry.measure("economy", Economy.tick, tick)
   OrbitalDrop.tick(tick)
 
@@ -164,7 +162,6 @@ local function on_tick(event)
   if tick % 30 == 0 then Telemetry.measure("labels", Labels.tick) end
   if tick % 30 == 0 then Telemetry.measure("pheromone.unlock", Pheromone.check_unlock) end
 
-  if tick % shared.intervals.forbidden_zone == 0 then Telemetry.measure("forbidden_zone", ForbiddenZone.tick) end
   if tick % shared.intervals.loadout   == 0 then Telemetry.measure("loadout",   Director.refill_all_loadouts) end
   if tick % shared.intervals.supremacy == 0 then Telemetry.measure("supremacy", Supremacy.tick)              end
   if tick % shared.intervals.scan      == 0 then Telemetry.measure("pheromone", Pheromone.tick)              end

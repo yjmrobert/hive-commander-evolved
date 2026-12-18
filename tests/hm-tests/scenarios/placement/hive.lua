@@ -164,6 +164,16 @@ return function(steps, check, place)
     call("bonuses_panel", "toggle", 1); call("cheats", "toggle_menu", 1)
     log("[hm-test] panels clicked " .. remote.call("hm_test", "click_all", 1, {}))
   end
+  steps[11700] = function(p)
+    local flow = p.gui.top["hm-pollution-flow"]
+    local bar = flow and flow["hm-evolution-bar"]
+    check(bar and math.abs(bar.value - game.forces.enemy.get_evolution_factor(p.surface)) < 0.001, "evolution bar shows the evolution")
+    p.surface.create_entity{name = "wooden-chest", position = {400, 405}, force = "player"}
+    p.teleport{400, 400}
+  end
+  steps[11790] = function(p)
+    check(math.abs(p.position.x - 400) < 1 and math.abs(p.position.y - 400) < 1, "the camera stays far from the hive and next to an engineer building")
+  end
   steps[11800] = function(p)
     check(p.surface.count_entities_filtered{name = "iron-chest", force = "player"} == 0, "supremacy withers engineer buildings on creep")
     for _, h in pairs(p.surface.find_entities_filtered{name = "hm-hive"}) do h.die() end

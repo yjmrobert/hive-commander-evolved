@@ -72,11 +72,11 @@ Three classes from Space Age, each with its own role:
 
 All unit stats are absolute (not multiplier-based) for predictable scaling.
 
-## Fog of war
+## Camera and map
 
-Hive memory accumulates as your units and buildings scout the world — exactly like an engineer's chart. Nothing is auto-cleared. Your camera is tethered to the nearest hive presence within 96 tiles; getting too far pulls you back gently.
+Your camera is free: fly anywhere and explore. The hive's map fills in as you, your units and your buildings see the world, exactly like an engineer's chart.
 
-When you place your first hive, the entire map is uncharted once to clear any god-mode scouting you did before joining.
+The bar at the top of the screen shows enemy evolution; hover over it to see what the next step unlocks.
 
 ## Demolition
 
@@ -86,10 +86,6 @@ Two ways to tear down hive buildings:
 2. **Alt+Right Click** a hive building with a biter selected — the nearest selected biter walks to it and tears it down on arrival. Same 50% refund.
 
 The anchor Hatchery itself cannot be demolished — it is permanent.
-
-## The forbidden zone
-
-Human territory repels the director: chunks near engineer structures are closed to you unless something of the hive — a biter, a worker, a building — stands near. Before your first hive exists you may scout freely. Violations teleport you back.
 
 ## Research
 

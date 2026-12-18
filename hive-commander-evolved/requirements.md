@@ -17,6 +17,8 @@ This section replaces everything below that describes pollution as money, absorb
 - Pollution is not money. Spore Blooms still pollute, and each also pushes enemy evolution up, which is what gates Creep Tumors.
 - The Evolution Chamber, Extractor and Spawning Pool unlock when the first Hatchery finishes.
 - Each unit has an evolution gate (`shared.units[..].evolution`): the hive cannot spawn it or upgrade into it until enemy evolution on that surface reaches it.
+- The director's camera is free. The forbidden zone, the 96-tile camera tether and the one-time map wipe described below are removed (2.0.2).
+- A bar at the top of the director's screen shows enemy evolution, with the next unit gate in its tooltip.
 - Engineers have an orbital drop on a per-player cooldown: four loaded gun turrets inside a ring of walls, placed within build reach.
 
 ## Player flow

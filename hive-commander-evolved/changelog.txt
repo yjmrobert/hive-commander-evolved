@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.2
+Date: 2026-12-18
+  Features:
+    - Evolution bar for hive players, at the top of the screen. Its tooltip shows which units the next step unlocks.
+  Changes:
+    - The hive player's camera is free. It is no longer pulled back to the hive, kept out of the engineers' area, or limited to what the hive has seen. The map is no longer wiped when the first Hatchery is placed.
+    - Removed the two forbidden zone map settings.
+---------------------------------------------------------------------------------------------------
 Version: 2.0.1
 Date: 2026-12-18
   Features:

@@ -103,7 +103,6 @@ local HELP_LINES =
   "hm-help-promote",
   "hm-help-anchor",
   "hm-help-evolution",
-  "hm-help-forbidden",
   "hm-help-supremacy"
 }
 

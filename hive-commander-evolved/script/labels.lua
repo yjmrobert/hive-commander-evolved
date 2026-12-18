@@ -1,4 +1,4 @@
--- The readout at the top of the screen: minerals, gas and drones.
+-- The readout at the top of the screen: minerals, gas, drones and enemy evolution.
 local shared  = require("shared")
 local State   = require("script.state")
 local Safe    = require("script.safe")
@@ -9,6 +9,42 @@ local FLOW_NAME     = "hm-pollution-flow"
 local MINERALS_NAME = "hm-minerals-readout"
 local GAS_NAME      = "hm-gas-readout"
 local DRONES_NAME   = "hm-drones-readout"
+local EVO_LABEL     = "hm-evolution-readout"
+local EVO_BAR       = "hm-evolution-bar"
+
+-- Evolution gates in rising order, each with the units it unlocks.
+local GATES = {}
+do
+  local by_gate = {}
+  for name, evolution in pairs(shared.unit_evolution) do
+    if evolution > 0 then
+      by_gate[evolution] = by_gate[evolution] or {}
+      table.insert(by_gate[evolution], name)
+    end
+  end
+  for evolution, names in pairs(by_gate) do
+    table.sort(names)
+    GATES[#GATES + 1] = {evolution = evolution, names = names}
+  end
+  table.sort(GATES, function(a, b) return a.evolution < b.evolution end)
+end
+
+-- What the next gate unlocks, as text for the tooltip.
+local function next_unlock(evolution)
+  for _, gate in ipairs(GATES) do
+    if evolution + 1e-9 < gate.evolution then
+      local list = {""}
+      for i, name in ipairs(gate.names) do
+        if prototypes.entity[name] then
+          if #list > 1 then list[#list + 1] = ", " end
+          list[#list + 1] = {"entity-name." .. name}
+        end
+      end
+      return {"gui.hm-evolution-next", string.format("%d", math.floor(gate.evolution * 100 + 0.5)), list}
+    end
+  end
+  return {"gui.hm-evolution-all"}
+end
 
 local THRESHOLD_LOW = 50
 local COLOR_HEALTHY = {r = 0.65, g = 1.00, b = 0.40, a = 1}
@@ -57,6 +93,24 @@ local function tick_player(player, t)
 
   drones.caption = "[entity=" .. shared.entities.drone .. "] " .. tostring(t.mineral_drones + t.gas_drones)
   drones.tooltip = {"gui.hm-drones-tip", tostring(t.mineral_drones), tostring(t.gas_drones)}
+
+  -- Evolution on the player's surface decides which units and how many Creep Tumors the hive may grow.
+  local evolution = game.forces.enemy.get_evolution_factor(player.surface)
+  local tip = {"gui.hm-evolution-tip", string.format("%.1f", evolution * 100), next_unlock(evolution)}
+  local evo = label(flow, EVO_LABEL, 16)
+  evo.caption = {"gui.hm-evolution-readout", string.format("%.1f", evolution * 100)}
+  evo.tooltip = tip
+  local bar = flow[EVO_BAR]
+  if not (bar and bar.valid) then
+    bar = flow.add{type = "progressbar", name = EVO_BAR, value = 0}
+    bar.style.width = 140
+    bar.style.height = 14
+    bar.style.top_margin = 10
+    bar.style.left_margin = 6
+    bar.style.color = {r = 0.75, g = 0.30, b = 0.85}
+  end
+  bar.value = evolution
+  bar.tooltip = tip
 end
 
 function M.tick()

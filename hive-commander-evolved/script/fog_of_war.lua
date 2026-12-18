@@ -1,13 +1,7 @@
 -- Fog of war like the engineers have:
---   * Map memory (chart) builds up as units scout.
---   * It is never erased by itself.
---   * On the FIRST hive (when nobody has a hive yet) the whole map
---     memory is cleared once. After that it builds up again.
---   * If another player already placed a hive, nothing is cleared.
---   * If all hives are destroyed the flag resets, and the next hive
---     built triggers the clearing again.
---
--- The camera is limited to 96 tiles from the nearest vision source.
+--   * Map memory (chart) builds up as units and buildings scout.
+--   * It is never erased.
+-- The director's camera is free: it may fly anywhere and explore.
 
 local shared = require("shared")
 local State  = require("script.state")
@@ -44,10 +38,7 @@ local VISION =
 }
 
 local CHUNK_SIZE      = 32
-local MAX_CAM_DIST    = 128
-local MAX_CAM_DIST_SQ = MAX_CAM_DIST * MAX_CAM_DIST
 local PULL_STEP_TILES = 4
-local PULL_INTERVAL   = 6
 local CHART_INTERVAL  = 30
 
 -- Buildings that are not in the mod's own lists and have to be searched for.
@@ -154,112 +145,18 @@ local function has_any_hive()
   return force ~= nil and force.get_entity_count(shared.entities.hive) > 0
 end
 
--- ── One-time map clearing ──
-
-local function purge_all_charts_once()
-  local force = Force.get_hive()
-  if not force then return end
-  local count = 0
-  for _, surface in pairs(game.surfaces) do
-    if surface and surface.valid then
-      local ok, iter = pcall(function() return surface.get_chunks() end)
-      if ok and iter then
-        for chunk in iter do
-          local cx = chunk.x or chunk[1]
-          local cy = chunk.y or chunk[2]
-          if cx and cy then
-            pcall(function() force.unchart_chunk({cx, cy}, surface) end)
-            count = count + 1
-          end
-        end
-      end
-    end
-  end
-  dbg("purge: uncharted " .. tostring(count) .. " chunks")
-end
-
--- ── Limiting the player's camera ──
-
-local function nearest_source_to(player, sources)
-  local best, best_d2
-  for _, src in ipairs(sources) do
-    if src.surface == player.surface then
-      local dx = src.pos.x - player.position.x
-      local dy = src.pos.y - player.position.y
-      local d2 = dx*dx + dy*dy
-      if not best_d2 or d2 < best_d2 then
-        best_d2 = d2
-        best    = src
-      end
-    end
-  end
-  return best, best_d2
-end
-
--- Hard wall: a player beyond the limit is pushed back to the
--- edge at once. It feels like hitting a wall.
-local function pull_player_towards(player, src)
-  local dx = player.position.x - src.pos.x
-  local dy = player.position.y - src.pos.y
-  local dist = math.sqrt(dx*dx + dy*dy)
-  if dist <= MAX_CAM_DIST then return end
-  local ux = dx / dist
-  local uy = dy / dist
-  local new_pos = {x = src.pos.x + ux * MAX_CAM_DIST, y = src.pos.y + uy * MAX_CAM_DIST}
-  pcall(function() player.teleport(new_pos) end)
-end
-
-local function constrain_players(sources)
-  local s = State.get()
-  for pi in pairs(s.joined_players or {}) do
-    local player = game.get_player(pi)
-    if player and player.valid and player.connected
-       and player.force.name == "hivemind"
-       and player.surface and player.surface.valid then
-      local src, d2 = nearest_source_to(player, sources)
-      if src and d2 and d2 > MAX_CAM_DIST_SQ then
-        pull_player_towards(player, src)
-      end
-    end
-  end
-end
-
 -- ── Public hooks ──
 
 function M.tick()
   local s = State.get()
   local hive_exists = has_any_hive()
 
-  -- Flag reset: if no hives are left, the next one built triggers
-  -- the clearing again.
-  if not hive_exists then
-    if s.fog_purge_done then
-      s.fog_purge_done = false
-    end
-    return
-  end
-
-  -- There is a hive but the clearing is not done yet: do it (once).
-  if not s.fog_purge_done then
-    purge_all_charts_once()
-    s.fog_purge_done = true
-  end
+  if not hive_exists then return end
 
   -- Periodic chart around the sources, so memory builds up.
-  -- The camera limit below uses the same list, so the map is searched once
-  -- every half second instead of five times every tenth of a second.
   if not s.fog_sources or game.tick % CHART_INTERVAL == 0 then
     s.fog_sources = gather_sources()
     chart_sources(s.fog_sources)
-  end
-end
-
-function M.tick_camera()
-  -- The list is kept in storage, not a local: it moves players, so a client
-  -- that joins mid-game has to work from the same list as the server.
-  local sources = State.get().fog_sources
-  if sources and #sources > 0 and game.tick % PULL_INTERVAL == 0 then
-    constrain_players(sources)
   end
 end
 
