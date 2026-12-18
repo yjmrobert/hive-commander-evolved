@@ -5,7 +5,7 @@ set -u
 F=$1; Z=$2; T=$(dirname "$0"); bad=0; O=$(mktemp); trap 'rm -f "$O"' EXIT
 export TICKS=${TICKS:-20000} LINES_MAX=100000
 python3 "$T/assets.py" "$F" "$Z" || bad=1
-for r in ignored rejected hive; do
+for r in ignored rejected mined hive; do
   "$T/run.sh" "$F" "$Z" "$r" > "$O"; rc=$?
   p=$(grep -c PASS "$O"); f=$(grep -c FAIL "$O"); h=$(grep -c SWALLOWED "$O")
   echo "$r: exit $rc, $p passed, $f failed, $h hidden errors"

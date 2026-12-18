@@ -32,7 +32,7 @@ local function setup(p)
 end
 
 local steps = {}
-if role ~= "hive" then
+if role ~= "hive" and role ~= "mined" then
   steps[10] = function(p)
     for x = 33, 39 do for y = -3, 3 do p.surface.create_entity{name = "iron-ore", position = {x, y}, amount = 100} end end
     for item, pos in pairs(POS) do place(p, item, pos) end end
@@ -75,6 +75,11 @@ if role ~= "hive" then
     check(p.surface.count_entities_filtered{name = "hm-orbital-drop-marker"} == 0, "the drop marker never stays on the map")
   end
   steps[100] = function(p) script.finish_test(#fails == 0 and checks > 0) end
+end
+
+if role == "mined" then
+  steps.ok = function() return #fails == 0 and checks > 0 end
+  require("mined")(steps, check)
 end
 
 if role == "hive" then
