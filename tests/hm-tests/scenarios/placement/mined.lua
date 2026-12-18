@@ -30,6 +30,15 @@ return function(steps, check)
     local ok = p.mine_entity(hive, true)
     log("[hm-test] mine_entity returned " .. tostring(ok))
   end
+  for t = 40, 44 do
+    local f = steps[t]
+    steps[t] = function(p)
+      if f then f(p) end
+      log("[hm-test] DEBUG tick " .. game.tick .. " hives=" .. count(p, "hm-hive") .. " storage=" .. count(p, "hm-hive-storage") .. " held=" .. held(p))
+    end
+  end
+  script.on_event(defines.events.on_player_mined_entity, function(e) log("[hm-test] DEBUG mined_entity " .. e.entity.name .. " buffer=" .. e.buffer.get_item_count()) end)
+  script.on_event(defines.events.on_player_mined_item, function(e) log("[hm-test] DEBUG mined_item " .. e.item_stack.name) end)
   steps[45] = function(p)
     check(count(p, "hm-hive") == 0, "the mined hive is gone (" .. count(p, "hm-hive") .. ")")
     check(count(p, "hm-hive-storage") == 0, "its storage went with it (" .. count(p, "hm-hive-storage") .. " left)")
