@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.10.0
+Date: 2026-12-18
+  Graphics:
+    - Every hive building now uses art from the game itself, each with its own look: the Hatchery (small Gleba spawner), Creep Tumor (copper stromatolite), Evolution Chamber (biolab), Chemical Hive (Vulcanus chimney), Spawning Pool (biochamber), Mutation Altar (yumako tree) and Spore Bloom (sunnycomb).
+    - Technology icons now use the game's own icons. The mod no longer ships any images of its own apart from its thumbnail.
+  Changes:
+    - Renamed the Hive to Hatchery, Hive Node to Creep Tumor, Hive Lab to Evolution Chamber, Hive Barracks to Spawning Pool and Toxic Growth to Spore Bloom. Rules are unchanged and existing saves keep working.
+---------------------------------------------------------------------------------------------------
 Version: 1.9.2
 Date: 2026-12-17
   Optimizations:

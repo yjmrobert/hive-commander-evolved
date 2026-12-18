@@ -106,7 +106,7 @@ hive.energy_source = {type = "void"}
 hive.energy_usage = "1W"
 hive.charging_energy = "10MW"
 hive.recharge_minimum = "1MJ"
-hive.icon = space_age_assets.gleba_spawner_icon
+hive.icon = space_age_assets.icons.hatchery
 hive.icon_size = space_age_assets.icon_size
 hive.icons = nil
 hide_sprite(hive.base)
@@ -115,7 +115,7 @@ hide_sprite(hive.door_animation_up)
 hide_sprite(hive.door_animation_down)
 hide_sprite(hive.recharging_animation)
 hive.recharging_light = nil
-hive.base_animation = gleba_spawner_anim(2.0)
+hive.base_animation = space_age_assets.gleba_spawner_small_sprite(2.0)
 lock_decon(hive)
 
 -- ── Hive Node ──
@@ -143,7 +143,7 @@ hive_node.energy_source = {type = "void"}
 hive_node.energy_usage = "1W"
 hive_node.charging_energy = "1MW"
 hive_node.recharge_minimum = "1MJ"
-hive_node.icon = space_age_assets.gleba_spawner_small_icon
+hive_node.icon = space_age_assets.icons.creep_tumor
 hive_node.icon_size = space_age_assets.icon_size
 hive_node.icons = nil
 hide_sprite(hive_node.base)
@@ -152,7 +152,7 @@ hide_sprite(hive_node.door_animation_up)
 hide_sprite(hive_node.door_animation_down)
 hide_sprite(hive_node.recharging_animation)
 hive_node.recharging_light = nil
-hive_node.base_animation = space_age_assets.gleba_spawner_small_animation()
+hive_node.base_animation = space_age_assets.simple_entity_sprite("copper-stromatolite", 1, 1.1)
 hive_node.collision_box = hive_node_collision
 hive_node.selection_box = hive_node_selection
 lock_decon(hive_node)
@@ -282,32 +282,13 @@ chemical_hive.energy_source = {type = "void"}
 chemical_hive.energy_usage = "1W"
 chemical_hive.crafting_categories = {"chemistry"}
 chemical_hive.crafting_speed = 1
-chemical_hive.icon = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png"
-chemical_hive.icon_size = 256
+chemical_hive.icon = space_age_assets.icons.chemical_hive
+chemical_hive.icon_size = space_age_assets.icon_size
 chemical_hive.icons = nil
 
 chemical_hive.light = {intensity = 0.4, size = 15, color = {r = 0, g = 1, b = 0}}
 
-chemical_hive.graphics_set = {
-    animation = {
-        filename = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png",
-        width = 256, height = 256, scale = 0.5,
-        frame_count = 1, line_length = 1,
-        mipmap_count = 1,
-    },
-    working_visualisations = {
-        {
-            animation = {
-                filename = "__hive-commander-evolved__/graphics/entity/chemical-hive/chemical-hive.png",
-                width = 256, height = 256, scale = 0.5,
-                frame_count = 1, line_length = 1,
-                draw_as_glow = true,
-                blend_mode = "additive",
-                tint = {r = 0.4, g = 1.0, b = 0.4, a = 0.35},
-            }
-        }
-    }
-}
+chemical_hive.graphics_set = {animation = space_age_assets.simple_entity_sprite("vulcanus-chimney", 1, 0.7)}
 
 chemical_hive.collision_box = {{-1.4, -1.4}, {1.4, 1.4}}
 chemical_hive.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
@@ -439,32 +420,14 @@ barracks.energy_source = {type = "void"}
 barracks.energy_usage = "1W"
 barracks.crafting_categories = {"chemistry"}
 barracks.crafting_speed = 1
-barracks.icon = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png"
-barracks.icon_size = 256
+barracks.icon = space_age_assets.icons.spawning_pool
+barracks.icon_size = space_age_assets.icon_size
 barracks.icons = nil
 
 barracks.light = {intensity = 0.35, size = 15, color = {r = 0.8, g = 0.2, b = 1}}
 
-barracks.graphics_set = {
-    animation = {
-        filename = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png",
-        width = 256, height = 256, scale = 0.5,
-        frame_count = 1, line_length = 1,
-        mipmap_count = 1,
-    },
-    working_visualisations = {
-        {
-            animation = {
-                filename = "__hive-commander-evolved__/graphics/entity/hive-barracks/hive-barracks.png",
-                width = 256, height = 256, scale = 0.5,
-                frame_count = 1, line_length = 1,
-                draw_as_glow = true,
-                blend_mode = "additive",
-                tint = {r = 0.8, g = 0.4, b = 1.0, a = 0.35},
-            }
-        }
-    }
-}
+-- The biochamber is 3x3; this building is 5x5.
+barracks.graphics_set = space_age_assets.biochamber_graphics_set(5 / 3)
 
 barracks.collision_box = {{-2.2, -2.2}, {2.2, 2.2}}
 barracks.selection_box = {{-2.5, -2.5}, {2.5, 2.5}}
@@ -485,32 +448,13 @@ altar.energy_source = {type = "void"}
 altar.energy_usage = "1W"
 altar.crafting_categories = {"chemistry"}
 altar.crafting_speed = 1
-altar.icon = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png"
-altar.icon_size = 256
+altar.icon = space_age_assets.icons.mutation_altar
+altar.icon_size = space_age_assets.icon_size
 altar.icons = nil
 
 altar.light = {intensity = 0.5, size = 15, color = {r = 0, g = 1, b = 0.4}}
 
-altar.graphics_set = {
-    animation = {
-        filename = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png",
-        width = 256, height = 256, scale = 0.5,
-        frame_count = 1, line_length = 1,
-        mipmap_count = 1,
-    },
-    working_visualisations = {
-        {
-            animation = {
-                filename = "__hive-commander-evolved__/graphics/entity/mutation-altar/mutation-altar.png",
-                width = 256, height = 256, scale = 0.5,
-                frame_count = 1, line_length = 1,
-                draw_as_glow = true,
-                blend_mode = "additive",
-                tint = {r = 0.3, g = 1.0, b = 0.5, a = 0.35},
-            }
-        }
-    }
-}
+altar.graphics_set = {animation = space_age_assets.plant_sprite("yumako-tree", 1, 1.2)}
 
 altar.collision_box = {{-2.2, -2.2}, {2.2, 2.2}}
 altar.selection_box = {{-2.5, -2.5}, {2.5, 2.5}}
@@ -528,17 +472,11 @@ toxic_growth.localised_description = {"entity-description.hm-toxic-growth"}
 toxic_growth.minable = {mining_time = 0.5, result = "hm-toxic-growth"}
 toxic_growth.max_health = 500
 toxic_growth.inventory_size = 0
-toxic_growth.icon = "__hive-commander-evolved__/graphics/entity/toxic-growth/toxic-growth.png"
-toxic_growth.icon_size = 256
+toxic_growth.icon = space_age_assets.icons.spore_bloom
+toxic_growth.icon_size = space_age_assets.icon_size
 toxic_growth.icons = nil
 
-toxic_growth.picture = {
-  filename = "__hive-commander-evolved__/graphics/entity/toxic-growth/toxic-growth-entity.png",
-  width    = 256,
-  height   = 256,
-  scale    = 0.5,
-  shift    = {0, 0},
-}
+toxic_growth.picture = space_age_assets.plant_sprite("sunnycomb", 1, 1.0)
 
 toxic_growth.light = {
   intensity = 0.5,

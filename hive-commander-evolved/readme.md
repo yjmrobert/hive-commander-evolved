@@ -5,16 +5,16 @@ A Factorio 2.1 mod where you leave your engineer life behind and direct a biter 
 ## How it works
 
 1. Press **Join the Hive** to become the hive director, or **Reject the Hive** to opt out. Both are permanent, so both buttons are two-step: click once to arm, click the red confirm to commit.
-2. You receive one **Hive** seed and **1000 pollution**. Fly anywhere and pick your ground — the hive feeds on biters born at wild nests inside its 100×100 box. Placement starts a 30-second binding; mine the hive during those seconds to take the seed back.
+2. You receive one **Hatchery** seed and **1000 pollution**. Fly anywhere and pick your ground — the hive feeds on biters born at wild nests inside its 100×100 box. Placement starts a 30-second binding; mine the hive during those seconds to take the seed back.
 3. Biters drift in, walk onto the hive, and are absorbed into the network's shared pool. The read-out at the top of the screen shows the pool's pollution; hover to see how many nests feed you and how fast.
 4. **Build** by placing items or ghosts. A hive worker — a ground-bound wriggler — walks from the nearest hive or node and grows the structure on arrival. Every build costs pollution; tooltips show costs.
-5. **Hive Nodes** extend construction, recruitment, and creep outward. Node count is evolution-gated (exponential curve, uncapped at evolution 0.90).
-6. **Hive Labs** self-feed Pollution Science Packs from the pool and unlock the hive-only tech tree.
+5. **Creep Tumors** extend construction, recruitment, and creep outward. Node count is evolution-gated (exponential curve, uncapped at evolution 0.90).
+6. **Evolution Chambers** self-feed Pollution Science Packs from the pool and unlock the hive-only tech tree.
 7. Take the fight to the engineer:
    - **Release Pheromones** — a single-shot lure at your position.
    - **Pheromone Vents** — a standing lure, buildable anywhere, dispatches autonomous attack groups.
    - **Hive Supremacy** — anything standing on your creep that isn't hive withers and dies.
-8. **Promote Node** converts a node into a second Hive — shared storage, a second recruit pole, real redundancy.
+8. **Promote Node** converts a node into a second Hatchery — shared storage, a second recruit pole, real redundancy.
 
 ## Unit control
 
@@ -32,7 +32,7 @@ The bottom panel shows your current selection with a sprite-button per unit type
 
 ## Production queue
 
-Barracks and Mutation Altar use a **production queue** instead of instant spawn:
+Spawning Pool and Mutation Altar use a **production queue** instead of instant spawn:
 
 - Clicking a recruitment/upgrade button adds a task to the queue.
 - Pollution is spent up front; cancelled tasks refund 100%.
@@ -68,7 +68,7 @@ Two ways to tear down hive buildings:
 1. **GUI button** — open the building (barracks, altar, lab, chemical hive, hive node) and click **Demolish**. Returns 50% of the base cost.
 2. **Alt+Right Click** a hive building with a biter selected — the nearest selected biter walks to it and tears it down on arrival. Same 50% refund.
 
-The anchor Hive itself cannot be demolished — it is permanent.
+The anchor Hatchery itself cannot be demolished — it is permanent.
 
 ## The forbidden zone
 
@@ -76,7 +76,7 @@ Human territory repels the director: chunks near engineer structures are closed 
 
 ## Research
 
-All hive research runs on Pollution Science Packs. Hive Spawners (auto: first hive) and Hive Labs (auto: first creep) unlock from gameplay; worm tiers, Hive Supremacy, Pheromone Vent, Attack Group Size (infinite, +2 per level), Attraction Reach (infinite, +10% recruit radius per level), and Phase 2 unit upgrades (Swarm Fury, Fast Legs, Regeneration, Caustic Saliva) are researched in the lab. The vanilla tree is hidden.
+All hive research runs on Pollution Science Packs. Hive Spawners (auto: first hive) and Evolution Chambers (auto: first creep) unlock from gameplay; worm tiers, Hive Supremacy, Pheromone Vent, Attack Group Size (infinite, +2 per level), Attraction Reach (infinite, +10% recruit radius per level), and Phase 2 unit upgrades (Swarm Fury, Fast Legs, Regeneration, Caustic Saliva) are researched in the lab. The vanilla tree is hidden.
 
 All 16 hive technologies use custom icons shipped with the mod.
 
@@ -84,11 +84,11 @@ All 16 hive technologies use custom icons shipped with the mod.
 
 | Item | Cost (pollution) | Notes |
 |---|---|---|
-| Hive | free | One seed per player, permanent after 30-second binding |
-| Hive Node | 100 | Extends network; 50×50 box; evolution-gated count |
-| Hive Lab | 150 | Research, self-feeds science packs |
+| Hatchery | free | One seed per player, permanent after 30-second binding |
+| Creep Tumor | 100 | Extends network; 50×50 box; evolution-gated count |
+| Evolution Chamber | 150 | Research, self-feeds science packs |
 | Chemical Hive | 150 | Converts 5 pollution → 1 Pollution Science Pack |
-| Hive Barracks | 500 | Recruitment of biters / spitters / pentapods |
+| Spawning Pool | 500 | Recruitment of biters / spitters / pentapods |
 | Mutation Altar | 1000 | Unit upgrades (tier-to-tier) |
 | Pheromone Vent | free | Autonomous attack-group dispatch |
 | Biter / Spitter Spawner | 500 | Enemy-force spawners after the build-time swap |
