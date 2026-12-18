@@ -23,7 +23,7 @@ return function(steps, check, place)
     check(p.force.name == "hivemind", "joined the hive force")
     check(p.controller_type == defines.controllers.god, "lost the character")
     check(p.get_main_inventory().get_item_count("hm-hive") == 1, "got a hive to place")
-    check(not p.is_shortcut_available("hm-orbital-drop"), "the director has no orbital drop")
+    check(not p.is_shortcut_available("hm-orbital-drop") and not p.gui.top["hm-orbital-drop-flow"], "the director has no orbital drop")
   end
   steps[20] = function(p)
     p.teleport{0, 5}; p.clear_cursor()

@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.3
+Date: 2026-12-18
+  Features:
+    - Engineers see the orbital drop's cooldown at the top of the screen: a countdown and a bar, or "Drop ready". The button next to it calls the drop, like the shortcut.
+---------------------------------------------------------------------------------------------------
 Version: 2.0.2
 Date: 2026-12-18
   Features:

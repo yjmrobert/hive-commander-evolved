@@ -26,6 +26,56 @@ function M.refresh_shortcut(player)
   if not (player and player.valid) then return end
   local ready = drops()[player.index]
   player.set_shortcut_available(D.shortcut, not is_hive(player) and not (ready and game.tick < ready))
+  M.update_gui(player)
+end
+
+-- The readout at the top of an engineer's screen: a button that works like the
+-- shortcut, the time left on the cooldown, and a bar that fills as it runs out.
+local FLOW, BUTTON, LABEL, BAR = "hm-orbital-drop-flow", "hm-orbital-drop-button", "hm-orbital-drop-timer", "hm-orbital-drop-bar"
+
+function M.update_gui(player)
+  if not (player and player.valid and player.connected) then return end
+  local flow = player.gui.top[FLOW]
+  if is_hive(player) then
+    if flow then flow.destroy() end
+    return
+  end
+  if not flow then
+    flow = player.gui.top.add{type = "flow", name = FLOW, direction = "horizontal"}
+    flow.style.vertical_align = "center"
+    flow.add{type = "sprite-button", name = BUTTON, sprite = "item/" .. D.turret, tooltip = {"shortcut-description." .. D.shortcut}}
+    local label = flow.add{type = "label", name = LABEL}
+    label.style.font = "heading-2"
+    label.style.left_margin = 4
+    local bar = flow.add{type = "progressbar", name = BAR, value = 1}
+    bar.style.width = 100
+    bar.style.height = 12
+    bar.style.left_margin = 6
+  end
+  local ready = drops()[player.index]
+  local left = ready and ready - game.tick or 0
+  local label, bar = flow[LABEL], flow[BAR]
+  if left <= 0 then
+    label.caption = {"gui.hm-orbital-drop-ready"}
+    label.style.font_color = {r = 0.55, g = 1, b = 0.45}
+    bar.value = 1
+    bar.style.color = {r = 0.35, g = 0.85, b = 0.30}
+  else
+    local seconds = math.ceil(left / 60)
+    label.caption = {"gui.hm-orbital-drop-wait", string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)}
+    label.style.font_color = {r = 1, g = 0.70, b = 0.25}
+    bar.value = math.max(0, math.min(1, 1 - left / cooldown_ticks()))
+    bar.style.color = {r = 1, g = 0.60, b = 0.15}
+  end
+  local tip = {"gui.hm-orbital-drop-tip", tostring(settings.global[D.cooldown_setting].value)}
+  label.tooltip, bar.tooltip = tip, tip
+end
+
+function M.on_gui_click(event)
+  local element = event.element
+  if not (element and element.valid and element.name == BUTTON) then return false end
+  M.on_shortcut({player_index = event.player_index, prototype_name = D.shortcut})
+  return true
 end
 
 local function best_ammo(force)
@@ -107,6 +157,7 @@ function M.tick(tick)
       end
     end
   end
+  for _, player in pairs(game.connected_players) do M.update_gui(player) end
 end
 
 return M

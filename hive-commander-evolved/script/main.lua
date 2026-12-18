@@ -341,6 +341,7 @@ script.on_event(e.on_player_respawned,    timed("on_player_respawned", Director.
 script.on_event("hm-summon-demolisher", SummonDemolisher.on_hotkey)
 
 local function on_gui_click_dispatch(event)
+  if OrbitalDrop.on_gui_click(event) then return end
   if Cheats.on_gui_click(event) then return end
   if BonusesPanel.on_gui_click(event) then return end
   if SummonDemolisher.on_gui_click(event) then return end

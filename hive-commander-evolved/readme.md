@@ -54,7 +54,7 @@ Stronger units need enemy evolution, which rises with the engineers' pollution a
 
 ## For engineers: the orbital drop
 
-Engineers have an **Orbital drop** button in the shortcut bar. Pick it, click a free 6×6 spot within build reach, and four gun turrets land inside a ring of stone walls, loaded with the best magazines your force can craft. Hive units under the drop are hit by the impact. Each engineer has their own cooldown, 5 minutes by default (a map setting).
+Engineers have an **Orbital drop** button in the shortcut bar. Pick it, click a free 6×6 spot within build reach, and four gun turrets land inside a ring of stone walls, loaded with the best magazines your force can craft. Hive units under the drop are hit by the impact. Each engineer has their own cooldown, 5 minutes by default (a map setting). The top of the screen shows the time left, with a button that calls the drop too.
 
 ## Pentapods
 
