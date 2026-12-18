@@ -1,5 +1,7 @@
+local shared = require("shared")
 -- Панель бонусов улья. Открывается F7.
 
+local Economy = require("script.economy")
 local M = {}
 
 local GUI_NAME = "hm-bonuses-panel"
@@ -9,7 +11,6 @@ local TECH = {
   legs    = "hm-unit-legs",
   regen   = "hm-unit-regen",
   saliva  = "hm-unit-saliva",
-  reach   = "hm-attraction-reach",
   supremacy = "hm-hive-supremacy",
 }
 
@@ -69,13 +70,6 @@ local function collect_bonuses()
     active = saliva_lvl > 0,
   }
 
-  local reach_lvl = completed_levels(force, TECH.reach)
-  b[#b + 1] = {
-    name = {"gui.hm-bonus-reach"},
-    line = {"gui.hm-bonus-reach-line", tostring(reach_lvl * 10)},
-    active = reach_lvl > 0,
-  }
-
   local sup = is_researched(force, TECH.supremacy)
   b[#b + 1] = {
     name = {"gui.hm-bonus-supremacy"},
@@ -100,10 +94,7 @@ local function build_panel(player)
   frame.force_auto_center()
   frame.style.minimal_width = 360
 
-  local pool = 0
-  pcall(function()
-    pool = remote.call("hive_reboot", "total_pollution") or 0
-  end)
+  local pool = Economy.format(shared.price(Economy.get("minerals"), Economy.get("gas")))
   local pool_label = frame.add{
     type = "label",
     name = "hmb-pool",
@@ -188,10 +179,7 @@ function M.refresh()
   for _, player in pairs(game.connected_players) do
     local frame = player.gui.screen[GUI_NAME]
     if frame and frame.valid then
-      local pool = 0
-      pcall(function()
-        pool = remote.call("hive_reboot", "total_pollution") or 0
-      end)
+      local pool = Economy.format(shared.price(Economy.get("minerals"), Economy.get("gas")))
       local lbl = frame["hmb-pool"]
       if lbl and lbl.valid then
         lbl.caption = {"", {"gui.hm-bonus-pool"}, tostring(pool)}

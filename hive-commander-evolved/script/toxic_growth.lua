@@ -1,4 +1,4 @@
--- Токсичный нарост: раз в секунду выбрасывает загрязнение в мир.
+-- Spore Bloom: pollutes the air around it and pushes evolution up.
 
 local shared    = require("shared")
 local State     = require("script.state")
@@ -9,12 +9,12 @@ local M = {}
 
 local EMIT_INTERVAL_TICKS = 60
 local EMIT_AMOUNT         = 10
-local CONVERSION_FACTOR   = 0.20
+local EVOLUTION_PER_MINUTE = shared.economy.bloom_evolution_per_minute
 local GROWTH_NAME         = "hm-toxic-growth"
 
 M.EMIT_INTERVAL_TICKS = EMIT_INTERVAL_TICKS
 M.EMIT_AMOUNT         = EMIT_AMOUNT
-M.CONVERSION_FACTOR   = CONVERSION_FACTOR
+M.EVOLUTION_PER_MINUTE = EVOLUTION_PER_MINUTE
 
 -- Публичный API для labels.lua.
 -- ВАЖНО: container-тип не фильтруется по force в find_entities_filtered
@@ -30,9 +30,10 @@ function M.get_stats()
   return {
     count         = count,
     world_per_min = count * EMIT_AMOUNT * 60,
-    hive_per_min  = math.floor(count * EMIT_AMOUNT * CONVERSION_FACTOR * 60),
+    hive_per_min  = 0,
+    evolution_per_hour = count * EVOLUTION_PER_MINUTE * 60 * 100,
     per_growth_world_per_min = EMIT_AMOUNT * 60,
-    per_growth_hive_per_min  = math.floor(EMIT_AMOUNT * CONVERSION_FACTOR * 60),
+    per_growth_hive_per_min  = 0,
     per_growth_per_sec       = EMIT_AMOUNT,
   }
 end
@@ -43,10 +44,20 @@ function M.tick()
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
       local growths = Find.by_name(surface, GROWTH_NAME)
+      local blooms = 0
       for _, growth in pairs(growths) do
         if growth and growth.valid then
           surface.pollute(growth.position, EMIT_AMOUNT)
+          blooms = blooms + 1
         end
+      end
+      -- Each bloom adds evolution the way time does in the base game: less
+      -- the higher it already is.
+      if blooms > 0 then
+        local enemy = Force.get_enemy()
+        local evo = enemy.get_evolution_factor(surface)
+        local gain = blooms * EVOLUTION_PER_MINUTE * (EMIT_INTERVAL_TICKS / 3600) * (1 - evo) * (1 - evo)
+        if gain > 0 then enemy.set_evolution_factor(math.min(1, evo + gain), surface) end
       end
     end
   end

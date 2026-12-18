@@ -138,31 +138,34 @@ end
 
 -- ── Completion ─────────────────────────────────────────────────────────────
 
-local function complete(entity, hive_record)
-  if not (entity and entity.valid) then return end
-  if hive_record then hive_record.building_until_tick = nil end
-  Safe.call("anchor.minable_lock", function() entity.minable_flag = false end)
-
-  -- Открываем Лабораторию и Химический улей при завершении постройки Улья!
-  local force = entity.force
-  local tech  = force.technologies[shared.technologies.hive_labs]
-  if tech and not tech.researched then tech.researched = true end
-  for _, rname in pairs({shared.recipes.hive_lab, shared.recipes.chemical_hive}) do
+-- A finished Hatchery opens the buildings that need no research: the
+-- Evolution Chamber, the Extractor and the Spawning Pool.
+function M.unlock_basics(force)
+  for _, tname in pairs({shared.technologies.hive_labs, shared.technologies.hive_barracks}) do
+    local tech = force.technologies[tname]
+    if tech and not tech.researched then tech.researched = true end
+  end
+  for _, rname in pairs({shared.recipes.hive_lab, shared.recipes.extractor, shared.recipes.hive_barracks}) do
     local recipe = force.recipes[rname]
     if recipe then recipe.enabled = true end
   end
 end
 
+local function complete(entity, hive_record)
+  if not (entity and entity.valid) then return end
+  if hive_record then hive_record.building_until_tick = nil end
+  Safe.call("anchor.minable_lock", function() entity.minable_flag = false end)
+
+  M.unlock_basics(entity.force)
+end
+
 local function warn_if_silent_land(record)
   local entity = record and record.entity
   if not (entity and entity.valid and record.owner_player_index) then return end
-  local r   = shared.ranges.hive
-  local pos = entity.position
-  local nests = entity.surface.count_entities_filtered{
-    area = {{pos.x - r, pos.y - r}, {pos.x + r, pos.y + r}},
-    type = "unit-spawner"
+  local ore = entity.surface.count_entities_filtered{
+    position = entity.position, radius = shared.economy.field_range, type = "resource", limit = 1
   }
-  if nests > 0 then return end
+  if ore > 0 then return end
   local player = game.get_player(record.owner_player_index)
   if player and player.valid then
     player.print({"message.hm-hive-silent-land"})

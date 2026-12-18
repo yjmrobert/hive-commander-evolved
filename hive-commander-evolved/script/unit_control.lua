@@ -607,7 +607,8 @@ local process_unit_selection = function(entities, player)
   group = group or {}
   for k, entity in pairs (entities) do
     local name = entity.name
-    if not map[name] then
+    -- Drones gather; they are not part of the army.
+    if not map[name] and name ~= "hm-drone" then
       types[name] = true
       local unit_index = entity.unit_number
       if unit_index then

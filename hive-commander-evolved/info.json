@@ -1,6 +1,6 @@
 {
   "name": "hive-commander-evolved",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "title": "Hive Commander Evolved",
   "author": "yjmrobert, Deablo, Klonan, Evan",
   "license": "MIT",
@@ -10,6 +10,6 @@
     "space-age >= 2.1.0",
     "! Hive_Commander"
   ],
-  "description": "Become the director of a biter hive. A Factorio 2.1 fork of Hive Commander by Deablo that also lets engineers build normally.\n\nAbsorb wild biters, expand your network, research hive tech, and command your swarm with full RTS control. Requires Space Age.",
+  "description": "Become the director of a biter hive. A Factorio 2.1 fork of Hive Commander by Deablo that also lets engineers build normally.\n\nHatch drones to gather minerals and gas, expand your creep, research hive tech, and command your swarm with full RTS control. Requires Space Age.",
   "homepage": "https://github.com/yjmrobert/hive-commander-evolved"
 }

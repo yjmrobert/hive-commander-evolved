@@ -9,14 +9,9 @@ local M = {}
 local function build_always_enabled()
   local list = {}
   local s = State.get()
-  if s and s.pheromones_unlocked then
-    list[#list + 1] = shared.recipes.pheromones_on
-  end
   if shared.feature_enabled("hm-debug-vent") then
     list[#list + 1] = shared.recipes.pollution_generator
   end
-  list[#list + 1] = "hm-chemical-conversion"
-  list[#list + 1] = "hm-chemical-pause"
   return list
 end
 
@@ -104,9 +99,9 @@ function M.configure(force)
     end
   end
   on_tech(shared.technologies.hive_spawners,
-          {shared.recipes.hive_node, shared.recipes.hive_spawner, shared.recipes.hive_spitter_spawner, shared.recipes.promote_node})
+          {shared.recipes.hive_node, shared.recipes.promote_node})
   on_tech(shared.technologies.hive_labs,
-          {shared.recipes.hive_lab, shared.recipes.chemical_hive})
+          {shared.recipes.hive_lab, shared.recipes.extractor})
   for _, tier in pairs(shared.worm_tiers) do
     on_tech(shared.worm[tier].tech, {shared.worm[tier].recipe})
   end

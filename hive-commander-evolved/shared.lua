@@ -27,9 +27,8 @@ shared.entities =
   hive_storage = "hm-hive-storage",
   hive_worker = "hm-hive-worker",
   pollution_generator = "hm-pollution-generator",
-  spawner_ghost = "hm-spawner-ghost",
-  spitter_spawner_ghost = "hm-spitter-spawner-ghost",
-  chemical_hive = "hm-chemical-hive",
+  extractor = "hm-extractor",
+  drone = "hm-drone",
   hive_barracks  = "hm-hive-barracks",
   mutation_altar = "hm-mutation-altar",
   toxic_growth   = "hm-toxic-growth",
@@ -40,14 +39,13 @@ shared.items =
   hive = "hm-hive",
   hive_node = "hm-hive-node",
   hive_lab = "hm-hive-lab",
-  hive_spawner = "hm-biter-spawner",
-  hive_spitter_spawner = "hm-spitter-spawner",
   pheromones = "hm-pheromones",
-  pollution = "hm-pollution",
+  minerals = "hm-minerals",
+  gas = "hm-gas",
   pollution_science_pack = "hm-pollution-science-pack",
   pollution_generator = "hm-pollution-generator",
   promote_node = "hm-promote-node",
-  chemical_hive = "hm-chemical-hive",
+  extractor = "hm-extractor",
   hive_barracks  = "hm-hive-barracks",
   mutation_altar = "hm-mutation-altar",
   toxic_growth   = "hm-toxic-growth",
@@ -58,12 +56,10 @@ shared.recipes =
   hive = "hm-hive",
   hive_node = "hm-hive-node",
   hive_lab = "hm-hive-lab",
-  hive_spawner = "hm-biter-spawner",
-  hive_spitter_spawner = "hm-spitter-spawner",
   pheromones_on = "hm-pheromones-on",
   pollution_generator = "hm-pollution-generator",
   promote_node = "hm-promote-node",
-  chemical_hive = "hm-chemical-hive",
+  extractor = "hm-extractor",
   hive_barracks  = "hm-hive-barracks",
   mutation_altar = "hm-mutation-altar",
   toxic_growth   = "hm-toxic-growth",
@@ -77,7 +73,6 @@ shared.technologies =
   worms_medium = "hm-worms-medium",
   worms_big = "hm-worms-big",
   worms_behemoth = "hm-worms-behemoth",
-  attraction_reach = "hm-attraction-reach",
   hive_supremacy = "hm-hive-supremacy",
 
   hive_barracks  = "hm-hive-barracks",
@@ -90,8 +85,6 @@ shared.technologies =
   unit_regen  = "hm-unit-regen",
   unit_saliva = "hm-unit-saliva",
 }
-
-shared.attraction_reach_step = 0.1
 
 shared.worm = {}
 for _, tier in pairs(shared.worm_tiers) do
@@ -129,35 +122,50 @@ shared.workers_arrival_radius = 2
 shared.workers_timeout_ticks = 60 * 60
 shared.workers_max_attempts = 3
 
+-- Every price is a pair: minerals, then gas.
+local function price(minerals, gas) return {minerals = minerals or 0, gas = gas or 0} end
+shared.price = price
+
 shared.build_costs =
 {
-  [shared.entities.hive_node]             = 100,
-  [shared.entities.hive_lab]              = 150,
-  [shared.entities.spawner_ghost]         = 500,
-  [shared.entities.spitter_spawner_ghost] = 500,
-  [shared.entities.chemical_hive]         = 150,
-  ["hm-hive-barracks"]                    = 500,
-  ["hm-mutation-altar"]                   = 1000,
-  ["hm-toxic-growth"]                     = 750,
+  [shared.entities.hive_node]  = price(100),
+  [shared.entities.hive_lab]   = price(150),
+  [shared.entities.extractor]  = price(75),
+  ["hm-hive-barracks"]         = price(300),
+  ["hm-mutation-altar"]        = price(400, 200),
+  ["hm-toxic-growth"]          = price(300, 150),
 }
 
+local worm_costs = {small = price(150), medium = price(250, 50), big = price(400, 150), behemoth = price(600, 300)}
 for _, tier in pairs(shared.worm_tiers) do
-  local tier_cost = ({small = 200, medium = 350, big = 600, behemoth = 1000})[tier]
-  shared.build_costs[shared.worm[tier].ghost] = tier_cost
+  shared.build_costs[shared.worm[tier].ghost] = worm_costs[tier]
 end
 
-shared.ghost_items =
-{
-  [shared.entities.spawner_ghost]         = shared.items.hive_spawner,
-  [shared.entities.spitter_spawner_ghost] = shared.items.hive_spitter_spawner,
-}
+shared.ghost_items = {}
 for _, tier in pairs(shared.worm_tiers) do
   shared.ghost_items[shared.worm[tier].ghost] = shared.worm[tier].item
 end
 
 -- Hive In Space: Споро-Ракета.
-shared.build_costs["his-spore-rocket"] = 5000
+shared.build_costs["his-spore-rocket"] = price(5000)
 shared.ghost_items["his-spore-rocket"] = "his-spore-rocket"
+
+-- ============================================
+-- Economy: minerals and gas, gathered by drones
+-- ============================================
+shared.economy =
+{
+  starting_minerals        = 400,
+  starting_drones          = 4,     -- free, with a player's first Hatchery
+  drone_cost               = price(50),
+  drones_per_hatchery      = 16,    -- mineral drones that still add income
+  drones_per_extractor     = 3,
+  minerals_per_drone_per_minute = 45,
+  gas_per_drone_per_minute      = 40,
+  field_range              = 40,    -- tiles from a Hatchery to ore and Extractors
+  gas_per_science_pack     = 2,
+  bloom_evolution_per_minute = 0.0006,
+}
 
 shared.item_pollution_factors =
 {
@@ -191,7 +199,7 @@ shared.item_pollution_factors =
   ["stone-brick"]           = 1
 }
 shared.default_item_pollution_factor = 2
-shared.fallback_build_cost = 100
+shared.fallback_build_cost = price(100)
 
 shared.pollution_generator_per_tick = 10000 / 3600
 
@@ -212,11 +220,9 @@ shared.anchor =
   construction_ticks = 30 * 60
 }
 
-shared.starting_pollution = 1000
-
 shared.promotion =
 {
-  cost          = 1000,
+  cost          = price(600),
   search_radius = 20
 }
 
@@ -305,19 +311,17 @@ shared.demolish =
   pct = 0.5,
   costs =
   {
-    ["hm-hive-node"]           = 100,
-    ["hm-hive-lab"]            = 150,
-    ["hm-chemical-hive"]       = 150,
-    ["hm-hive-barracks"]       = 500,
-    ["hm-mutation-altar"]      = 1000,
-    ["hm-toxic-growth"]        = 750,
-    ["hm-pollution-generator"] = 0,
-    ["biter-spawner"]          = 500,
-    ["spitter-spawner"]        = 500,
-    ["small-worm-turret"]      = 200,
-    ["medium-worm-turret"]     = 350,
-    ["big-worm-turret"]        = 600,
-    ["behemoth-worm-turret"]   = 1000,
+    ["hm-hive-node"]           = shared.build_costs["hm-hive-node"],
+    ["hm-hive-lab"]            = shared.build_costs["hm-hive-lab"],
+    ["hm-extractor"]           = shared.build_costs["hm-extractor"],
+    ["hm-hive-barracks"]       = shared.build_costs["hm-hive-barracks"],
+    ["hm-mutation-altar"]      = shared.build_costs["hm-mutation-altar"],
+    ["hm-toxic-growth"]        = shared.build_costs["hm-toxic-growth"],
+    ["hm-pollution-generator"] = price(0),
+    ["small-worm-turret"]      = worm_costs.small,
+    ["medium-worm-turret"]     = worm_costs.medium,
+    ["big-worm-turret"]        = worm_costs.big,
+    ["behemoth-worm-turret"]   = worm_costs.behemoth,
   },
 }
 
@@ -399,32 +403,33 @@ shared.unit_tiers      = {"small", "medium", "big", "behemoth"}
 shared.pentapod_tiers  = {"wriggler", "strafer", "stomper"}
 shared.destroyer_tiers = {"small", "medium", "big"}
 
+-- cost and upgrade_cost are minerals; gas and upgrade_gas are gas. All per unit.
 shared.units = {
   biter = {
-    small    = {name = "hm-small-biter",    cost = 10,  pack = 5, upgrade_to = "hm-medium-biter",   upgrade_cost = 50,  upgrade_consume = 5, upgrade_create = 5},
-    medium   = {name = "hm-medium-biter",   cost = 30,  pack = 5, upgrade_to = "hm-big-biter",      upgrade_cost = 100, upgrade_consume = 5, upgrade_create = 5},
-    big      = {name = "hm-big-biter",      cost = 80,  pack = 3, upgrade_to = "hm-behemoth-biter", upgrade_cost = 200, upgrade_consume = 3, upgrade_create = 3},
-    behemoth = {name = "hm-behemoth-biter", cost = 200, pack = 3, upgrade_to = nil,                 upgrade_cost = 0},
+    small    = {name = "hm-small-biter",    cost = 10,  gas = 0,  pack = 5, upgrade_to = "hm-medium-biter",   upgrade_cost = 30,  upgrade_gas = 10, upgrade_consume = 5, upgrade_create = 5},
+    medium   = {name = "hm-medium-biter",   cost = 30,  gas = 0,  pack = 5, upgrade_to = "hm-big-biter",      upgrade_cost = 60,  upgrade_gas = 30, upgrade_consume = 5, upgrade_create = 5},
+    big      = {name = "hm-big-biter",      cost = 80,  gas = 20, pack = 3, upgrade_to = "hm-behemoth-biter", upgrade_cost = 120, upgrade_gas = 80, upgrade_consume = 3, upgrade_create = 3},
+    behemoth = {name = "hm-behemoth-biter", cost = 200, gas = 80, pack = 3, upgrade_to = nil,                 upgrade_cost = 0},
   },
   spitter = {
-    small    = {name = "hm-small-spitter",    cost = 15,  pack = 5, upgrade_to = "hm-medium-spitter",   upgrade_cost = 75,  upgrade_consume = 5, upgrade_create = 5},
-    medium   = {name = "hm-medium-spitter",   cost = 45,  pack = 5, upgrade_to = "hm-big-spitter",      upgrade_cost = 150, upgrade_consume = 5, upgrade_create = 5},
-    big      = {name = "hm-big-spitter",      cost = 120, pack = 3, upgrade_to = "hm-behemoth-spitter", upgrade_cost = 300, upgrade_consume = 3, upgrade_create = 3},
-    behemoth = {name = "hm-behemoth-spitter", cost = 300, pack = 3, upgrade_to = nil,                   upgrade_cost = 0},
+    small    = {name = "hm-small-spitter",    cost = 15,  gas = 5,   pack = 5, upgrade_to = "hm-medium-spitter",   upgrade_cost = 40,  upgrade_gas = 20,  upgrade_consume = 5, upgrade_create = 5},
+    medium   = {name = "hm-medium-spitter",   cost = 45,  gas = 15,  pack = 5, upgrade_to = "hm-big-spitter",      upgrade_cost = 80,  upgrade_gas = 50,  upgrade_consume = 5, upgrade_create = 5},
+    big      = {name = "hm-big-spitter",      cost = 120, gas = 50,  pack = 3, upgrade_to = "hm-behemoth-spitter", upgrade_cost = 160, upgrade_gas = 120, upgrade_consume = 3, upgrade_create = 3},
+    behemoth = {name = "hm-behemoth-spitter", cost = 300, gas = 120, pack = 3, upgrade_to = nil,                   upgrade_cost = 0},
   },
   pentapod = {
     wriggler = {
-      name = "hm-wriggler", cost = 25, pack = 5,
-      upgrade_to = "hm-strafer", upgrade_cost = 75,
+      name = "hm-wriggler", cost = 25, gas = 0, pack = 5,
+      upgrade_to = "hm-strafer", upgrade_cost = 50, upgrade_gas = 40,
       upgrade_consume = 5, upgrade_create = 1,
     },
     strafer = {
-      name = "hm-strafer", cost = 60, pack = 1,
-      upgrade_to = "hm-stomper", upgrade_cost = 150,
+      name = "hm-strafer", cost = 60, gas = 40, pack = 1,
+      upgrade_to = "hm-stomper", upgrade_cost = 100, upgrade_gas = 100,
       upgrade_consume = 3, upgrade_create = 1,
     },
     stomper = {
-      name = "hm-stomper", cost = 150, pack = 1,
+      name = "hm-stomper", cost = 150, gas = 100, pack = 1,
       upgrade_to = nil, upgrade_cost = 0,
     },
   },
@@ -433,17 +438,17 @@ shared.units = {
 -- Destroyer — три тира управляемого червя, отдельная категория.
 shared.units.destroyer = {
   small = {
-    name = "hm-destroyer-small", cost = 500, pack = 1,
-    upgrade_to = "hm-destroyer-medium", upgrade_cost = 1500,
+    name = "hm-destroyer-small", cost = 500, gas = 250, pack = 1,
+    upgrade_to = "hm-destroyer-medium", upgrade_cost = 1000, upgrade_gas = 500,
     upgrade_consume = 1, upgrade_create = 1,
   },
   medium = {
-    name = "hm-destroyer-medium", cost = 1500, pack = 1,
-    upgrade_to = "hm-destroyer-big", upgrade_cost = 3000,
+    name = "hm-destroyer-medium", cost = 1500, gas = 750, pack = 1,
+    upgrade_to = "hm-destroyer-big", upgrade_cost = 2000, upgrade_gas = 1000,
     upgrade_consume = 1, upgrade_create = 1,
   },
   big = {
-    name = "hm-destroyer-big", cost = 4000, pack = 1,
+    name = "hm-destroyer-big", cost = 4000, gas = 2000, pack = 1,
     upgrade_to = nil, upgrade_cost = 0,
   },
 }

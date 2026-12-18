@@ -56,16 +56,6 @@ function M.build(player, entity)
 
   frame.add{type = "line"}
 
-  local nests = entity.surface.count_entities_filtered{
-    area = {{entity.position.x - shared.ranges.hive, entity.position.y - shared.ranges.hive},
-            {entity.position.x + shared.ranges.hive, entity.position.y + shared.ranges.hive}},
-    type = "unit-spawner",
-  }
-  frame.add{type = "label", name = "hm-tg-nests",
-            caption = {"gui.hm-tg-nests", tostring(nests)}}
-
-  frame.add{type = "line"}
-
   frame.add{type = "button", name = "hm-tg-close", caption = {"gui.hm-tg-close"}}
 end
 
@@ -103,7 +93,7 @@ function M.tick()
           end
           local h = frame["hm-tg-hive"]
           if h and h.valid then
-            h.caption = {"gui.hm-tg-hive", tostring(stats.hive_per_min)}
+            h.caption = {"gui.hm-tg-hive", string.format("%.1f", stats.evolution_per_hour)}
           end
         end
       end

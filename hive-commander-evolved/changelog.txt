@@ -1,4 +1,20 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.0
+Date: 2026-12-18
+  Major Features:
+    - A new economy. The hive now runs on minerals and gas, gathered by drones. Pollution is no longer money.
+    - Drones. A Hatchery starts with 4 drones and supports 16 on minerals. They gather from any ore within 40 tiles and never use the ore up. Click a Hatchery to hatch more drones or move them between minerals and gas.
+    - The Extractor. Grow it on a gas vent (crude oil or any other fluid patch) and move up to 3 drones to it for gas.
+    - Saturation. Drones past a Hatchery's 16 add nothing, so more income means a second Hatchery near fresh ore.
+  Changes:
+    - Saves from 1.x do not work with this version. Start a new map.
+    - Everything is priced in minerals, and advanced buildings and units also cost gas.
+    - The Evolution Chamber buys its own science packs with gas while it researches. Research is faster.
+    - The Evolution Chamber, Spawning Pool and Extractor need no research. They unlock when the first Hatchery finishes.
+    - Spore Blooms now push enemy evolution up, which is what lets the hive grow more Creep Tumors.
+    - The hive no longer absorbs wild biters and no longer earns from the engineers' pollution.
+    - Removed the Chemical Hive, the buildable biter and spitter spawners and the Attraction Reach research.
+---------------------------------------------------------------------------------------------------
 Version: 1.10.0
 Date: 2026-12-18
   Graphics:

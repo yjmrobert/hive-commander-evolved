@@ -7,6 +7,7 @@ local Workers   = require("script.workers")
 local Anchor    = require("script.anchor")
 local Network   = require("script.network")
 local Guidance  = require("script.guidance")
+local Economy   = require("script.economy")
 
 local M = {}
 
@@ -18,6 +19,7 @@ local CREEP_EXCEPTIONS =
 {
   [shared.entities.hive]           = true,
   [shared.entities.hive_node]      = true,
+  [shared.entities.extractor]      = true,
 }
 
 -- Hive In Space: какой his-* подчиняется правилу слизи.
@@ -62,7 +64,8 @@ local function placed_entity_item(entity_name)
   if entity_name == shared.entities.hive                then return shared.items.hive                end
   if entity_name == shared.entities.hive_node           then return shared.items.hive_node           end
   if entity_name == shared.entities.hive_lab            then return shared.items.hive_lab            end
-  if entity_name == shared.entities.chemical_hive       then return shared.items.chemical_hive       end
+  if entity_name == shared.entities.extractor           then return shared.items.extractor           end
+  if entity_name == shared.entities.toxic_growth        then return shared.items.toxic_growth        end
   if entity_name == shared.entities.pollution_generator then return shared.items.pollution_generator end
   if entity_name == shared.entities.hive_barracks       then return shared.items.hive_barracks       end
   if entity_name == shared.entities.mutation_altar      then return shared.items.mutation_altar      end
@@ -71,28 +74,26 @@ end
 
 local function tech_for_ghost(ghost_name)
   if ghost_name == shared.entities.hive_node             then return shared.technologies.hive_spawners end
-  if ghost_name == shared.entities.spawner_ghost         then return shared.technologies.hive_spawners end
-  if ghost_name == shared.entities.spitter_spawner_ghost then return shared.technologies.hive_spawners end
   if ghost_name == shared.entities.hive_lab              then return shared.technologies.hive_labs end
-  if ghost_name == shared.entities.chemical_hive         then return shared.technologies.hive_labs end
+  if ghost_name == shared.entities.extractor             then return shared.technologies.hive_labs end
   return nil
 end
 
 local function price_of(entity_name)
-  local c = shared.build_costs[entity_name]
-  if c then return c end
-  return shared.fallback_build_cost
+  return Cost.build_cost(entity_name)
+end
+
+local function is_free(price)
+  return (price.minerals or 0) <= 0 and (price.gas or 0) <= 0
 end
 
 local function proxy_info(entity_name)
-  if entity_name == shared.entities.spawner_ghost then return "biter-spawner", 500 end
-  if entity_name == shared.entities.spitter_spawner_ghost then return "spitter-spawner", 500 end
   for _, tier in pairs(shared.worm_tiers) do
     if entity_name == shared.worm[tier].ghost then
-      return shared.worm[tier].real, (shared.build_costs and shared.build_costs[entity_name]) or 200
+      return shared.worm[tier].real, price_of(entity_name)
     end
   end
-  return nil, 0
+  return nil, nil
 end
 
 local function swap_proxy_for_real(entity, real_name, real_force)
@@ -181,9 +182,16 @@ local function fulfill_ghost(ghost, player_index)
     return
   end
 
-  -- 5. Списание загрязнения.
+  -- An Extractor only works on a gas vent.
+  if ghost_name == shared.entities.extractor and not Economy.on_vent(ghost) then
+    notify(player_index, {"message.hm-extractor-needs-vent"})
+    ghost.destroy()
+    return
+  end
+
+  -- 5. Charge minerals and gas.
   local cost = price_of(ghost_name)
-  if cost > 0 then
+  if not is_free(cost) then
     local ok, reason, info = Cost.consume(ghost.surface, ghost.position, cost, 0)
     if not ok then
       Cost.print_charge_failure(player_index, reason, info)
@@ -259,10 +267,8 @@ function M.on_built(event)
       Hive.track_node(entity); Hive.chart(entity, shared.ranges.hive_node)
     elseif entity.name == shared.entities.hive_lab then
       Hive.track_lab(entity); Guidance.on_lab_built(entity, nil)
-    elseif entity.name == shared.entities.chemical_hive then
-      if entity.get_recipe() == nil then
-        entity.set_recipe("hm-chemical-conversion")
-      end
+    elseif entity.name == shared.entities.extractor then
+      Economy.track_extractor(entity)
     elseif entity.name == shared.entities.pollution_generator then
       State.get().pollution_generators[entity.unit_number] = entity
     end
@@ -298,9 +304,17 @@ function M.on_built(event)
     return
   end
 
-  -- Списание загрязнения.
+  -- An Extractor only works on a gas vent.
+  if entity.name == shared.entities.extractor and not Economy.on_vent(entity) then
+    refund(player_index, placed_entity_item(entity.name))
+    notify(player_index, {"message.hm-extractor-needs-vent"})
+    entity.destroy()
+    return
+  end
+
+  -- Charge minerals and gas.
   local cost = price_of(entity.name)
-  if cost > 0 then
+  if not is_free(cost) then
     local ok, reason, info = Cost.consume(entity.surface, entity.position, cost, 0)
     if not ok then
       refund(player_index, placed_entity_item(entity.name))

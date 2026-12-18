@@ -5,10 +5,15 @@ local science_proto  = data.raw["item"]["automation-science-pack"]
 local biter_proto    = data.raw["unit"]["small-biter"]
 local spawner_proto  = data.raw["unit-spawner"]["biter-spawner"]
 
+-- "Costs 100 [minerals] 50 [gas]" under an item's name.
 local function build_cost_description(cost)
   if cost == nil then return nil end
-  if cost <= 0 then return {"item-description.hm-build-cost-free"} end
-  return {"item-description.hm-build-cost", tostring(cost)}
+  local minerals, gas = cost.minerals or 0, cost.gas or 0
+  if minerals <= 0 and gas <= 0 then return {"item-description.hm-build-cost-free"} end
+  local text = ""
+  if minerals > 0 then text = tostring(minerals) .. " [item=" .. shared.items.minerals .. "]" end
+  if gas > 0 then text = text .. (text ~= "" and "  " or "") .. tostring(gas) .. " [item=" .. shared.items.gas .. "]" end
+  return {"item-description.hm-build-cost", text}
 end
 
 local function worm_icon_proto(tier)
@@ -48,22 +53,6 @@ local prototypes = {
     subgroup = "intermediate-product", order = "z[hive]-d[pheromones]", stack_size = 1
   },
   {
-    type = "item", name = shared.items.hive_spawner,
-    localised_name = {"item-name." .. shared.items.hive_spawner},
-    localised_description = build_cost_description(shared.build_costs[shared.entities.spawner_ghost]),
-    icons = {{icon = spawner_proto.icon, icon_size = spawner_proto.icon_size, tint = {r=0.90, g=0.35, b=0.05, a=1}}},
-    subgroup = "defensive-structure", order = "z[hive]-e[spawner]",
-    place_result = shared.entities.spawner_ghost, stack_size = 10
-  },
-  {
-    type = "item", name = shared.items.hive_spitter_spawner,
-    localised_name = {"item-name." .. shared.items.hive_spitter_spawner},
-    localised_description = build_cost_description(shared.build_costs[shared.entities.spitter_spawner_ghost]),
-    icons = {{icon = spawner_proto.icon, icon_size = spawner_proto.icon_size, tint = {r=0.45, g=0.85, b=0.20, a=1}}},
-    subgroup = "defensive-structure", order = "z[hive]-e[spitter-spawner]",
-    place_result = shared.entities.spitter_spawner_ghost, stack_size = 10
-  },
-  {
     type = "item", name = shared.items.promote_node,
     localised_name = {"item-name." .. shared.items.promote_node},
     localised_description = {"item-description." .. shared.items.promote_node},
@@ -79,13 +68,13 @@ local prototypes = {
     place_result = shared.entities.pollution_generator, stack_size = 10
   },
   {
-    type = "item", name = shared.items.chemical_hive,
-    localised_name = {"item-name." .. shared.items.chemical_hive},
-    localised_description = build_cost_description(shared.build_costs[shared.entities.chemical_hive]),
-    icon = space_age_assets.icons.chemical_hive,
+    type = "item", name = shared.items.extractor,
+    localised_name = {"item-name." .. shared.items.extractor},
+    localised_description = {"", {"item-description." .. shared.items.extractor}, "\n", build_cost_description(shared.build_costs[shared.entities.extractor])},
+    icon = space_age_assets.icons.extractor,
     icon_size = space_age_assets.icon_size,
-    subgroup = "production-machine", order = "z[hive]-ch[chemical-hive]",
-    place_result = shared.entities.chemical_hive, stack_size = 10
+    subgroup = "production-machine", order = "z[hive]-ch[extractor]",
+    place_result = shared.entities.extractor, stack_size = 10
   },
 }
 
@@ -144,20 +133,24 @@ for unit_name, unit in pairs(data.raw.unit) do
   prototypes[#prototypes + 1] = creature_item
 end
 
-prototypes[#prototypes + 1] = {
-  type = "item", name = shared.items.pollution,
-  localised_name = {"item-name." .. shared.items.pollution},
-  localised_description = {"item-description." .. shared.items.pollution},
-  icons = {{icon = spawner_proto.icon, icon_size = spawner_proto.icon_size, tint = {r=0.45, g=0.60, b=0.10, a=1}}},
-  subgroup = "intermediate-product", order = "z[hive]-h[pollution]",
-  hidden = true, hidden_in_factoriopedia = true, stack_size = 10000
-}
+-- Minerals and gas are numbers in the hive's pool, not things in a chest.
+-- These two items exist for their icons and names.
+for _, kind in pairs({"minerals", "gas"}) do
+  prototypes[#prototypes + 1] = {
+    type = "item", name = shared.items[kind],
+    localised_name = {"item-name." .. shared.items[kind]},
+    localised_description = {"item-description." .. shared.items[kind]},
+    icon = space_age_assets.icons[kind], icon_size = space_age_assets.icon_size,
+    subgroup = "intermediate-product", order = "z[hive]-h[" .. kind .. "]",
+    hidden = true, stack_size = 10000
+  }
+end
 
 prototypes[#prototypes + 1] = {
   type = "item",
   name = "hm-hive-barracks",
   localised_name = {"item-name.hm-hive-barracks"},
-  localised_description = build_cost_description(500),
+  localised_description = build_cost_description(shared.build_costs["hm-hive-barracks"]),
   icon = space_age_assets.icons.spawning_pool,
   icon_size = space_age_assets.icon_size,
   subgroup = "production-machine",
@@ -169,7 +162,7 @@ prototypes[#prototypes + 1] = {
   type = "item",
   name = "hm-mutation-altar",
   localised_name = {"item-name.hm-mutation-altar"},
-  localised_description = build_cost_description(1000),
+  localised_description = build_cost_description(shared.build_costs["hm-mutation-altar"]),
   icon = space_age_assets.icons.mutation_altar,
   icon_size = space_age_assets.icon_size,
   subgroup = "production-machine",
@@ -181,7 +174,7 @@ prototypes[#prototypes + 1] = {
   type = "item",
   name = "hm-toxic-growth",
   localised_name = {"item-name.hm-toxic-growth"},
-  localised_description = build_cost_description(750),
+  localised_description = build_cost_description(shared.build_costs["hm-toxic-growth"]),
   icon = space_age_assets.icons.spore_bloom,
   icon_size = space_age_assets.icon_size,
   subgroup = "production-machine",

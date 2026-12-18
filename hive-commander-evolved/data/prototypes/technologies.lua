@@ -26,7 +26,6 @@ local ICONS =
   hive_labs        = game_tech("biolab"),
   hive_spawners    = game_tech("captivity"),
   hive_supremacy   = game_tech("overgrowth-soil"),
-  attraction_reach = game_tech("radar"),
   spawning_pool    = game_tech("biochamber"),
   mutation_altar   = game_tech("yumako"),
   spore_bloom      = entity_icon("tree", "sunnycomb"),
@@ -50,7 +49,7 @@ local function make_tech(name, icon_source, order, prerequisites, effects)
     unit =
     {
       count = 50,
-      time = 15,
+      time = 5,
       ingredients = {{shared.items.pollution_science_pack, 1}}
     }
   }, icon_source)
@@ -69,7 +68,7 @@ local techs =
     {},
     {
       unlock(shared.recipes.hive_lab),
-      unlock(shared.recipes.chemical_hive)
+      unlock(shared.recipes.extractor)
     }
   ),
 
@@ -80,8 +79,6 @@ local techs =
     {shared.technologies.hive_labs},
     {
       unlock(shared.recipes.hive_node),
-      unlock(shared.recipes.hive_spawner),
-      unlock(shared.recipes.hive_spitter_spawner),
       unlock(shared.recipes.promote_node)
     }
   )
@@ -119,25 +116,7 @@ techs[#techs + 1] =
   prerequisites = {shared.technologies.hive_labs},
   effects = {{ type = "nothing", effect_description = {"effect-description." .. shared.technologies.hive_supremacy} }},
   enabled = false,
-  unit = { count = shared.supremacy.research_packs, time = 30, ingredients = {{shared.items.pollution_science_pack, 1}} }
-}
-
--- Attraction Reach
-techs[#techs + 1] =
-{
-  type = "technology",
-  name = shared.technologies.attraction_reach,
-  localised_name = {"technology-name." .. shared.technologies.attraction_reach},
-  localised_description = {"technology-description." .. shared.technologies.attraction_reach},
-  icon = ICONS.attraction_reach.icon,
-  icon_size = ICONS.attraction_reach.icon_size,
-  icons = ICONS.attraction_reach.icons,
-  order = "z[hive]-g[attraction-reach]",
-  max_level = "infinite",
-  prerequisites = {shared.technologies.hive_labs},
-  effects = {{ type = "nothing", effect_description = {"effect-description." .. shared.technologies.attraction_reach} }},
-  enabled = false,
-  unit = { count_formula = "2^(L-1)*100", time = 30, ingredients = {{shared.items.pollution_science_pack, 1}} }
+  unit = { count = shared.supremacy.research_packs, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}} }
 }
 
 -- Бараки улья
@@ -154,7 +133,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-hive-labs"},
   effects = {unlock("hm-hive-barracks")},
   enabled = false,
-  unit = {count = 100, time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count = 100, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Алтарь мутации
@@ -171,7 +150,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-hive-barracks"},
   effects = {unlock("hm-mutation-altar")},
   enabled = false,
-  unit = {count = 200, time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count = 200, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Токсичный нарост
@@ -188,7 +167,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-hive-labs"},
   effects = {unlock("hm-toxic-growth")},
   enabled = false,
-  unit = {count = 300, time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count = 300, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Технология: Разрушитель улья (открывает и найм, и призыв)
@@ -214,7 +193,7 @@ techs[#techs + 1] =
     {type = "nothing", effect_description = {"effect-description.hm-destroyer-summon"}}
   },
   enabled = false,
-  unit = {count = 1000, time = 60, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count = 1000, time = 10, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Ярость роя
@@ -236,7 +215,7 @@ techs[#techs + 1] =
     {type = "ammo-damage", ammo_category = "biological", modifier = 0.05},
   },
   enabled = false,
-  unit = {count_formula = "2^(L-1)*100", time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Быстрые лапы
@@ -254,7 +233,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-mutation-altar"},
   effects = {{type = "nothing", effect_description = {"effect-description.hm-unit-legs"}}},
   enabled = false,
-  unit = {count_formula = "2^(L-1)*100", time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Регенерация
@@ -272,7 +251,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-mutation-altar"},
   effects = {{type = "nothing", effect_description = {"effect-description.hm-unit-regen"}}},
   enabled = false,
-  unit = {count_formula = "2^(L-1)*100", time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 -- Едкая слюна
@@ -290,7 +269,7 @@ techs[#techs + 1] =
   prerequisites = {"hm-mutation-altar"},
   effects = {{type = "nothing", effect_description = {"effect-description.hm-unit-saliva"}}},
   enabled = false,
-  unit = {count_formula = "2^(L-1)*100", time = 30, ingredients = {{shared.items.pollution_science_pack, 1}}}
+  unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
 data:extend(techs)

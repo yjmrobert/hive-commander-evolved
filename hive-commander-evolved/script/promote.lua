@@ -147,19 +147,10 @@ function M.on_crafted(event)
   -- node-equivalent count.
   -- (Skipping the strict check for now; node count stays the same.)
 
-  local cost = shared.promotion.cost or 0
-  if cost > 0 then
-    local ok, reason, info = Cost.consume(node.surface, node.position, cost, 0)
-    if not ok then
-      if reason == "insufficient" then
-        player.print({"message.hm-promote-node-insufficient",
-                      tostring(info and info.need or cost),
-                      tostring(info and info.have or 0)})
-      else
-        player.print({"message.hm-promote-node-no-network"})
-      end
-      return
-    end
+  local ok, reason, info = Cost.consume(node.surface, node.position, shared.promotion.cost, 0)
+  if not ok then
+    Cost.print_charge_failure(player.index, reason, info)
+    return
   end
 
   local hive = swap_node_for_hive(node, event.player_index)
@@ -207,19 +198,10 @@ function M.on_built(event)
   end
 
   -- 3) Списываем загрязнение.
-  local cost = shared.promotion.cost or 0
-  if cost > 0 then
-    local ok, reason, info = Cost.consume(node.surface, node.position, cost, 0)
-    if not ok then
-      if reason == "insufficient" then
-        player.print({"message.hm-promote-node-insufficient",
-                      tostring(info and info.need or cost),
-                      tostring(info and info.have or 0)})
-      else
-        player.print({"message.hm-promote-node-no-network"})
-      end
-      return
-    end
+  local ok, reason, info = Cost.consume(node.surface, node.position, shared.promotion.cost, 0)
+  if not ok then
+    Cost.print_charge_failure(player.index, reason, info)
+    return
   end
 
   -- 4) Заменяем узел на улей.

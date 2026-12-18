@@ -32,7 +32,8 @@ local UnitUpgrades = require("script.unit_upgrades")
 local Fog = require("script.fog_of_war")
 local ProductionQueue = require("script.production_queue")
 local Demolish = require("script.demolish")
-local PollutionConversion = require("script.pollution_conversion")
+local Economy = require("script.economy")
+local HatcheryGUI = require("script.hatchery_gui")
 local Cheats = require("script.cheats")
 local BonusesPanel = require("script.bonuses_panel")
 local SurfaceActivity = require("script.surface_activity")
@@ -42,86 +43,6 @@ local ToxicGrowthGUI = require("script.toxic_growth_gui")
 local DestroyerTail = require("script.destroyer_tail")
 local SummonDemolisher = require("script.summon_demolisher")
 local Find = require("script.find")
-
-local CREATURE_NAME = "hm-creature-small-biter"
-
-local function find_all_storage_chests()
-  local result = {}
-  for _, surface in pairs(game.surfaces) do
-    local chests = Find.by_name(surface, shared.entities.hive_storage)
-    for _, chest in pairs(chests) do
-      if chest and chest.valid then result[#result + 1] = chest end
-    end
-  end
-  return result
-end
-
-local function transfer_inventory_to_storage()
-  local chests = find_all_storage_chests()
-  if #chests == 0 then return end
-  local s = State.get()
-  for player_index in pairs(s.joined_players) do
-    local player = game.get_player(player_index)
-    if player and player.valid then
-      local inv = player.get_main_inventory()
-      if inv then
-        local creatures = inv.get_item_count(CREATURE_NAME)
-        if creatures > 0 then
-          inv.remove{name = CREATURE_NAME, count = creatures}
-          local remaining = creatures
-          for _, chest in pairs(chests) do
-            if remaining <= 0 then break end
-            local ci = chest.get_inventory(defines.inventory.chest)
-            if ci then
-              local can = ci.get_insertable_count(CREATURE_NAME)
-              local take = math.min(can, remaining)
-              if take > 0 then
-                ci.insert{name = CREATURE_NAME, count = take}
-                remaining = remaining - take
-              end
-            end
-          end
-          if remaining > 0 then inv.insert{name = CREATURE_NAME, count = remaining} end
-        end
-
-        local pollution = inv.get_item_count(shared.items.pollution)
-        if pollution > 0 then
-          inv.remove{name = shared.items.pollution, count = pollution}
-          local remaining = pollution
-          for _, chest in pairs(chests) do
-            if remaining <= 0 then break end
-            local ci = chest.get_inventory(defines.inventory.chest)
-            if ci then
-              local can = ci.get_insertable_count(shared.items.pollution)
-              local take = math.min(can, remaining)
-              if take > 0 then
-                ci.insert{name = shared.items.pollution, count = take}
-                remaining = remaining - take
-              end
-            end
-          end
-          if remaining > 0 then inv.insert{name = shared.items.pollution, count = remaining} end
-        end
-      end
-    end
-  end
-end
-
-local function convert_creatures_to_pollution()
-  local chests = find_all_storage_chests()
-  for _, chest in pairs(chests) do
-    if chest and chest.valid then
-      local inv = chest.get_inventory(defines.inventory.chest)
-      if inv then
-        local count = inv.get_item_count(CREATURE_NAME)
-        if count > 0 then
-          inv.remove{name = CREATURE_NAME, count = count}
-          inv.insert{name = shared.items.pollution, count = count}
-        end
-      end
-    end
-  end
-end
 
 local function auto_research_lab()
   local force = Force.get_hive()
@@ -136,11 +57,7 @@ local function auto_research_lab()
     end
   end
   if has_live_hive then
-    tech.researched = true
-    local recipe = force.recipes[shared.recipes.hive_lab]
-    if recipe then recipe.enabled = true end
-    recipe = force.recipes[shared.recipes.chemical_hive]
-    if recipe then recipe.enabled = true end
+    Anchor.unlock_basics(force)
   end
 end
 
@@ -177,30 +94,16 @@ local function auto_create_storage_chest()
   end
 end
 
-local function ensure_pause_frame(player, opened, is_lab)
+local function ensure_pause_frame(player, opened)
+  local s = State.get()
+  local is_paused = s.hm_paused and s.hm_paused[opened.unit_number] or false
   local frame = player.gui.relative["hm-pause-gui"]
   if frame and frame.valid then
     local btn = frame["hm-toggle-pause"]
     if btn and btn.valid then
-      local is_paused
-      if is_lab then
-        local s = State.get()
-        is_paused = s.hm_paused and s.hm_paused[opened.unit_number] or false
-      else
-        local rec = opened.get_recipe()
-        is_paused = rec and rec.name == "hm-chemical-pause"
-      end
-      local want_caption = is_paused and "gui.hm-resume-btn" or "gui.hm-pause-btn"
-      pcall(function() btn.caption = {want_caption} end)
+      pcall(function() btn.caption = {is_paused and "gui.hm-resume-btn" or "gui.hm-pause-btn"} end)
     end
     return
-  end
-
-  local gui_type
-  if is_lab then
-    gui_type = defines.relative_gui_type.lab_gui
-  else
-    gui_type = defines.relative_gui_type.assembling_machine_gui
   end
 
   local ok, new_frame = pcall(function()
@@ -208,70 +111,17 @@ local function ensure_pause_frame(player, opened, is_lab)
       type = "frame",
       name = "hm-pause-gui",
       caption = {"gui.hm-pause-caption"},
-      anchor = {gui = gui_type, position = defines.relative_gui_position.right}
+      anchor = {gui = defines.relative_gui_type.lab_gui, position = defines.relative_gui_position.right}
     })
   end)
 
   if ok and new_frame and new_frame.valid then
-    local is_paused
-    if is_lab then
-      local s = State.get()
-      is_paused = s.hm_paused and s.hm_paused[opened.unit_number] or false
-    else
-      local rec = opened.get_recipe()
-      is_paused = rec and rec.name == "hm-chemical-pause"
-    end
     local btn = new_frame.add({
       type = "button",
       name = "hm-toggle-pause",
       caption = is_paused and {"gui.hm-resume-btn"} or {"gui.hm-pause-btn"}
     })
     btn.tags = {entity = opened.unit_number}
-  end
-end
-
-local function tick_chemical_hives(tick)
-  if tick % 30 ~= 0 then return end
-  local chests = find_all_storage_chests()
-  if #chests == 0 then return end
-  local chest = chests[1]
-  if not (chest and chest.valid) then return end
-  local chest_inv = chest.get_inventory(defines.inventory.chest)
-  if not chest_inv then return end
-
-  for _, surface in pairs(game.surfaces) do
-    if SurfaceActivity.is_active(surface) then
-      local hives = Find.by_name(surface, shared.entities.chemical_hive, shared.force_name)
-      for _, hive in pairs(hives) do
-        if hive and hive.valid then
-          local rec = hive.get_recipe()
-          if rec and rec.name == "hm-chemical-conversion" then
-            local output_inv = hive.get_inventory(defines.inventory.crafter_output)
-            if output_inv then
-              local packs = output_inv.get_item_count(shared.items.pollution_science_pack)
-              if packs > 0 then
-                output_inv.remove{name = shared.items.pollution_science_pack, count = packs}
-                chest_inv.insert{name = shared.items.pollution_science_pack, count = packs}
-              end
-            end
-
-            local input_inv = hive.get_inventory(defines.inventory.crafter_input)
-            if input_inv then
-              local have = input_inv.get_item_count(shared.items.pollution)
-              if have < 10 then
-                local need = 10 - have
-                local available = chest_inv.get_item_count(shared.items.pollution)
-                local take = math.min(available, need)
-                if take > 0 then
-                  chest_inv.remove{name = shared.items.pollution, count = take}
-                  input_inv.insert{name = shared.items.pollution, count = take}
-                end
-              end
-            end
-          end
-        end
-      end
-    end
   end
 end
 
@@ -283,13 +133,13 @@ local function on_tick(event)
   local tick = event.tick
   Fog.tick()
   Fog.tick_camera()
-  Telemetry.measure("scan", Scan.tick, tick)
+  Telemetry.measure("economy", Economy.tick, tick)
 
   if tick % 15 == 0 then
     for _, player in pairs(game.connected_players) do
       local opened = player.opened
-      if opened and opened.object_name == "LuaEntity" and opened.valid and (opened.name == shared.entities.hive_lab or opened.name == shared.entities.chemical_hive) then
-        ensure_pause_frame(player, opened, opened.name == shared.entities.hive_lab)
+      if opened and opened.object_name == "LuaEntity" and opened.valid and opened.name == shared.entities.hive_lab then
+        ensure_pause_frame(player, opened)
       else
         local frame = player.gui.relative["hm-pause-gui"]
         if frame and frame.valid then frame.destroy() end
@@ -327,14 +177,9 @@ local function on_tick(event)
   if UControl.events[defines.events.on_tick] then UControl.events[defines.events.on_tick](event) end
   if UDeployment.events[defines.events.on_tick] then UDeployment.events[defines.events.on_tick](event) end
 
-  if tick % 30 == 0 then transfer_inventory_to_storage() end
-  if tick % 300 == 0 then convert_creatures_to_pollution() end
-  tick_chemical_hives(tick)
-
   Telemetry.measure("summon", SummonDemolisher.tick)
   Telemetry.measure("production_queue", ProductionQueue.tick)
   Telemetry.measure("demolish", Demolish.tick)
-  Telemetry.measure("pollution_conversion", PollutionConversion.tick)
 
   if tick % 30 == 0 then Rally.tick() end
   if tick % 4 == 0 then DestroyerTail.tick() DestroyerTail.break_terrain() end
@@ -346,6 +191,7 @@ local function on_tick(event)
   
   if tick % 60 == 0 then Telemetry.measure("toxic_growth", ToxicGrowth.tick) end
   if tick % 6 == 0 then ToxicGrowthGUI.tick() end
+  if tick % 30 == 0 then HatcheryGUI.tick() end
 
   local spawns = State.get().pending_spawns
   if spawns then
@@ -380,7 +226,6 @@ script.on_init(function()
   Director.update_all_hive_buttons()
   Pheromone.reset()
   Fog.on_init()
-  PollutionConversion.on_init()
   Labels.cleanup_legacy_labels()
   Hive.invalidate_cache()
   Hive.invalidate_labs_cache()
@@ -435,9 +280,7 @@ script.on_configuration_changed(function()
   end
   Pheromone.reset()
   Fog.on_init()
-  PollutionConversion.on_init()
   Labels.cleanup_legacy_labels()
-  Pheromone.check_unlock_silent()
   SurfaceActivity.recompute()
 end)
 
@@ -468,10 +311,13 @@ remote.add_interface("hive_reboot", {
     return force_name == shared.force_name
   end,
   get_pollution_income = function()
-    return PollutionConversion.get_income_per_minute()
+    return Economy.totals().minerals_per_minute
   end,
   get_world_pollution = function()
-    return PollutionConversion.get_last_total_world_pollution()
+    return 0
+  end,
+  get_resources = function()
+    return Economy.totals()
   end,
   register_hive = function(player_index, entity)
     if not (entity and entity.valid) then return false end
@@ -487,17 +333,6 @@ remote.add_interface("hive_reboot", {
 
 commands.add_command("hm-help", "Print Hive Mind Reworked help. Usage: /hm-help", Guidance.command_hm_help)
 
-commands.add_command("hm-test-charge", "Тест списания 150 загрязнения", function()
-  local player = game.player
-  if not player then return end
-  local ok, reason, info = Cost.consume(player.surface, player.position, 150, 0)
-  if ok then
-    game.print("=== УСПЕХ: 150 загрязнения списано ===")
-  else
-    game.print("=== ОШИБКА: " .. tostring(reason) .. " (нужно " .. tostring(info and info.need) .. ", есть " .. tostring(info and info.have) .. ") ===")
-  end
-end)
-
 local e = defines.events
 local function timed(category, handler) return function(ev) Telemetry.measure(category, handler, ev) end end
 
@@ -509,7 +344,8 @@ script.on_event("hm-summon-demolisher", SummonDemolisher.on_hotkey)
 local function on_gui_click_dispatch(event)
   if Cheats.on_gui_click(event) then return end
   if BonusesPanel.on_gui_click(event) then return end
-  if SummonDemolisher.on_gui_click(event) then return end -- <-- ДОБАВИТЬ ЭТО
+  if SummonDemolisher.on_gui_click(event) then return end
+  if HatcheryGUI.on_gui_click(event) then return end
   Director.on_gui_click(event)
   UControl.events[defines.events.on_gui_click](event)
 end
@@ -519,6 +355,7 @@ script.on_event(e.on_gui_opened,          timed("on_gui_opened",       Director.
 local function on_gui_closed_dispatch(event)
   Director.on_gui_closed(event)
   ToxicGrowthGUI.on_gui_closed(event)
+  HatcheryGUI.on_gui_closed(event)
   if UControl.events[defines.events.on_gui_closed] then
     UControl.events[defines.events.on_gui_closed](event)
   end

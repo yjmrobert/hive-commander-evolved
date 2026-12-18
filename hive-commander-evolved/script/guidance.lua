@@ -100,8 +100,6 @@ local HELP_LINES =
   "hm-help-pollution",
   "hm-help-nests",
   "hm-help-workers",
-  "hm-help-pheromones",
-  "hm-help-vents",
   "hm-help-promote",
   "hm-help-anchor",
   "hm-help-evolution",

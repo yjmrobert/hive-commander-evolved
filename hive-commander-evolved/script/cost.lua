@@ -1,102 +1,40 @@
--- Pollution arithmetic, build cost, and the consume / charge / refund flow.
+-- Prices and the charge / refund flow. Everything is paid from the hive's
+-- shared pool of minerals and gas (see economy.lua).
 local shared  = require("shared")
-local State   = require("script.state")
-local Find = require("script.find")
+local Economy = require("script.economy")
 
 local M = {}
 
--- Все сундуки во всех поверхностях
-local function find_all_storage_chests()
-  local result = {}
-  for _, surface in pairs(game.surfaces) do
-    local chests = Find.by_name(surface, shared.entities.hive_storage)
-    for _, chest in pairs(chests) do
-      if chest and chest.valid then result[#result + 1] = chest end
-    end
-  end
-  return result
-end
-
--- СУММАРНОЕ загрязнение: сундуки + инвентари всех игроков улья
-local function total_pollution()
-  local total = 0
-  for _, chest in pairs(find_all_storage_chests()) do
-    local inv = chest.get_inventory(defines.inventory.chest)
-    if inv then total = total + inv.get_item_count(shared.items.pollution) end
-  end
-  local s = State.get()
-  for player_index in pairs(s.joined_players) do
-    local player = game.get_player(player_index)
-    if player and player.valid then
-      local inv = player.get_main_inventory()
-      if inv then total = total + inv.get_item_count(shared.items.pollution) end
-    end
-  end
-  return total
-end
-
--- СПИСЫВАЕМ: сначала из сундуков, потом из инвентарей
-local function spend_pollution(amount)
-  if amount <= 0 then return true end
-  local remaining = amount
-
-  for _, chest in pairs(find_all_storage_chests()) do
-    if remaining <= 0 then break end
-    local inv = chest.get_inventory(defines.inventory.chest)
-    if inv then
-      local have = inv.get_item_count(shared.items.pollution)
-      local take = math.min(have, remaining)
-      if take > 0 then
-        inv.remove{name = shared.items.pollution, count = take}
-        remaining = remaining - take
-      end
-    end
-  end
-
-  if remaining > 0 then
-    local s = State.get()
-    for player_index in pairs(s.joined_players) do
-      if remaining <= 0 then break end
-      local player = game.get_player(player_index)
-      if player and player.valid then
-        local inv = player.get_main_inventory()
-        if inv then
-          local have = inv.get_item_count(shared.items.pollution)
-          local take = math.min(have, remaining)
-          if take > 0 then
-            inv.remove{name = shared.items.pollution, count = take}
-            remaining = remaining - take
-          end
-        end
-      end
-    end
-  end
-  return remaining <= 0
+-- A plain number is a price in minerals.
+function M.price(amount)
+  if type(amount) == "table" then return amount end
+  return shared.price(amount or 0, 0)
 end
 
 function M.unit_pollution_value(unit_name) return 1 end
 
 function M.build_cost(entity_name)
-  local override = shared.build_costs[entity_name]
-  if override then return override end
-  return shared.fallback_build_cost
+  return shared.build_costs[entity_name] or shared.fallback_build_cost
 end
 
--- Списываем загрязнение (с любой поверхности/позиции — берём из общего пула)
+-- Charge `amount` (a price table, or a number of minerals) to the pool.
+-- surface, position and reach are kept for callers from before the shared pool.
 function M.consume(surface, position, amount, reach)
-  if amount <= 0 then return true end
-  local need = math.ceil(amount)
-  local have = total_pollution()
-  if have < need then
-    return false, "insufficient", {need = need, have = have}
-  end
-  spend_pollution(need)
-  return true
+  local price = M.price(amount)
+  local ok, short = Economy.spend(price)
+  if ok then return true end
+  return false, "insufficient", short
 end
 
 function M.charge_build(surface, position, entity_name)
   return M.consume(surface, position, M.build_cost(entity_name), 0)
 end
+
+function M.refund(amount, fraction)
+  return Economy.refund(M.price(amount), fraction)
+end
+
+M.format = Economy.format
 
 function M.refund_player_item(player_index, item_name, count)
   if not (player_index and item_name) then return end
@@ -113,25 +51,16 @@ function M.print_charge_failure(player_index, reason, info)
   if not (p and p.valid) then return end
   if reason == "no_hive" then
     p.print({"message.hm-no-hive-in-range"})
-  elseif info and info.need and info.have then
-    p.print({"message.hm-insufficient-resources", tostring(info.have), tostring(info.need)})
+  elseif info and info.need and info.have and info.resource then
+    p.print({"message.hm-not-enough-" .. info.resource, tostring(info.have), tostring(info.need)})
   else
     p.print({"message.hm-insufficient-resources-generic"})
   end
 end
 
+-- Kept under its old name for the remote interface: the minerals in the pool.
 function M.total_pollution()
-  local total = 0
-  for _, surface in pairs(game.surfaces) do
-    local chests = Find.by_name(surface, shared.entities.hive_storage)
-    for _, chest in pairs(chests) do
-      if chest and chest.valid then
-        local inv = chest.get_inventory(defines.inventory.chest)
-        if inv then total = total + inv.get_item_count(shared.items.pollution) end
-      end
-    end
-  end
-  return total
+  return Economy.get("minerals")
 end
 
 return M

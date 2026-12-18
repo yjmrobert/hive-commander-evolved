@@ -2,6 +2,21 @@
 
 You play a hive mind, not an engineer. You direct biters instead of crafting circuits.
 
+## Economy (2.0)
+
+This section replaces everything below that describes pollution as money, absorbing biters, recruitment from wild nests, the Chemical Hive, buildable spawners and Attraction Reach. Those are gone.
+
+- The hive has two resources, **minerals** and **gas**, held in one pool shared by the whole hive force. The player never handles them as items.
+- **Drones** gather both. Each drone belongs to a Hatchery and has one job, minerals or gas. Income is paid once a second from the number of working drones: 45 minerals or 40 gas a minute each.
+- A finished Hatchery gets 4 free drones (a promoted one gets none) and a new director gets 400 minerals. More drones cost 50 minerals at the Hatchery.
+- **Mineral fields** are any ore within 40 tiles of a Hatchery. Gathering never uses the ore up. With no ore in range the Hatchery's mineral drones earn nothing.
+- **Saturation**: only the first 16 mineral drones of a Hatchery earn. More income means a second Hatchery (Promote Node) near fresh ore.
+- **Gas** comes from an **Extractor**, which can only be grown on a fluid patch (a gas vent) and needs no creep. An Extractor holds 3 drones, taken from a Hatchery within 40 tiles.
+- Every price is minerals plus optional gas. A build or order the pool cannot pay is refused outright, and the message names the missing resource.
+- The Evolution Chamber buys its science packs with gas (2 a pack), only while something is being researched.
+- Pollution is not money. Spore Blooms still pollute, and each also pushes enemy evolution up, which is what gates Creep Tumors.
+- The Evolution Chamber, Extractor and Spawning Pool unlock when the first Hatchery finishes.
+
 ## Player flow
 
 1. Press **Join the Hive** to commit, or **Reject the Hive** to opt out permanently. Either choice removes both buttons from the GUI; rejection prints a one-line obituary and leaves you alone.
@@ -179,7 +194,7 @@ The mod ships just-in-time onboarding signals at first-time milestones and a re-
 
 ## Save compatibility
 
-From this version onward, saves made on any released version must load without problems on later versions. Migration paths in `on_configuration_changed` are mandatory whenever a state shape, prototype default, or balance number changes. Older pre-policy saves (0.10.2 and below) may need one-shot conversions on first load but must not leave the runtime in a broken state.
+Release 2.0 is a clean break: saves from 1.x are not supported. From 2.0 onward, saves made on any released version must load without problems on later versions. Migration paths in `on_configuration_changed` are mandatory whenever a state shape, prototype default, or balance number changes. Older pre-policy saves (0.10.2 and below) may need one-shot conversions on first load but must not leave the runtime in a broken state.
 
 ---
 

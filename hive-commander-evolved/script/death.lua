@@ -12,6 +12,7 @@ local Vent    = require("script.vent")
 local Anchor  = require("script.anchor")
 local Creep   = require("script.creep")
 local DestroyerTail = require("script.destroyer_tail")
+local Economy = require("script.economy")
 
 local M = {}
 
@@ -271,6 +272,8 @@ function M.on_removed(event)
     Creep.recede_at(dying_surface, dying_position, shared.creep_radius.hive_node)
   elseif entity.name == shared.entities.hive_lab then
     Hive.untrack_lab(entity)
+  elseif entity.name == shared.entities.extractor then
+    Economy.untrack_extractor(entity)
   elseif entity.name == shared.entities.pheromone_vent then
     State.get().pheromone_vents[entity.unit_number] = nil
   elseif entity.name == shared.entities.pollution_generator then

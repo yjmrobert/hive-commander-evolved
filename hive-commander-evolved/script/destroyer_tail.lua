@@ -66,9 +66,9 @@ end
 
 local function is_hive_building(name)
   return name == "hm-hive" or name == "hm-hive-node" or name == "hm-hive-lab"
-      or name == "hm-chemical-hive" or name == "hm-hive-barracks"
+      or name == "hm-extractor" or name == "hm-hive-barracks"
       or name == "hm-mutation-altar" or name == "hm-toxic-growth"
-      or name == "hm-hive-storage" or name == "hm-hive-worker"
+      or name == "hm-hive-storage" or name == "hm-hive-worker" or name == "hm-drone"
       or name == "his-space-hive"
 end
 

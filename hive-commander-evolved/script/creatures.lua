@@ -235,11 +235,7 @@ end
 -- research, so completed levels = level - 1 (clamped at zero).
 local function reach_factor(force)
   if not (force and force.valid) then return 1 end
-  local tech = force.technologies[shared.technologies.attraction_reach]
-  if not tech then return 1 end
-  local completed = tech.level - 1
-  if completed < 0 then completed = 0 end
-  return 1 + completed * shared.attraction_reach_step
+  return 1
 end
 
 -- Closest hive on the same surface as `entity`, or nil if there are none.

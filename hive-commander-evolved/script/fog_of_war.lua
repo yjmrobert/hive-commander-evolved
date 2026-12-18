@@ -23,7 +23,8 @@ local VISION =
   ["hm-hive-lab"]         = 50,
   ["hm-hive-barracks"]    = 50,
   ["hm-mutation-altar"]   = 50,
-  ["hm-chemical-hive"]    = 50,
+  ["hm-extractor"]        = 30,
+  ["hm-drone"]            = 12,
   ["hm-pheromone-vent"]   = 25,
   ["hm-hive-worker"]      = 16,
 
@@ -50,7 +51,7 @@ local PULL_INTERVAL   = 6
 local CHART_INTERVAL  = 30
 
 -- Buildings that are not in the mod's own lists and have to be searched for.
-local SEARCHED_BUILDINGS = {"hm-hive-barracks", "hm-mutation-altar", "hm-chemical-hive"}
+local SEARCHED_BUILDINGS = {"hm-hive-barracks", "hm-mutation-altar", "hm-extractor"}
 local UNIT_TYPES = {"spider-unit", "unit"}
 
 local function dbg(msg)

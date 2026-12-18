@@ -2,6 +2,7 @@
 
 local shared = require("shared")
 local Find = require("script.find")
+local Economy = require("script.economy")
 
 local M = {}
 
@@ -11,26 +12,6 @@ local function is_enabled()
   if not settings or not settings.startup then return false end
   local s = settings.startup["hm-enable-cheats"]
   return s and s.value == true
-end
-
-local function find_chest()
-  for _, surface in pairs(game.surfaces) do
-    local chests = Find.by_name(surface, shared.entities.hive_storage)
-    if chests and chests[1] then return chests[1] end
-  end
-  return nil
-end
-
-local function add_item(item_name, count)
-  local chest = find_chest()
-  if not chest then return 0 end
-  local inv = chest.get_inventory(defines.inventory.chest)
-  if not inv then return 0 end
-  local added = 0
-  pcall(function()
-    added = inv.insert{name = item_name, count = count}
-  end)
-  return added or 0
 end
 
 local function get_hive_techs()
@@ -201,10 +182,7 @@ function M.refresh()
   for _, player in pairs(game.connected_players) do
     local frame = player.gui.screen[GUI_NAME]
     if frame and frame.valid then
-      local pool = 0
-      pcall(function()
-        pool = remote.call("hive_reboot", "total_pollution") or 0
-      end)
+      local pool = Economy.format(shared.price(Economy.get("minerals"), Economy.get("gas")))
       local lbl = frame["hmc-pool"]
       if lbl and lbl.valid then
         lbl.caption = {"", {"gui.hm-cheat-pool"}, tostring(pool)}
@@ -233,8 +211,8 @@ function M.on_gui_click(event)
   if pollution then
     local n = tonumber(pollution)
     if n then
-      local added = add_item(shared.items.pollution, n)
-      player.print({"gui.hm-cheat-print-added-pollution", tostring(added)})
+      Economy.add("minerals", n)
+      player.print({"gui.hm-cheat-print-added-pollution", tostring(n)})
     end
     return true
   end
@@ -243,8 +221,8 @@ function M.on_gui_click(event)
   if science then
     local n = tonumber(science)
     if n then
-      local added = add_item(shared.items.pollution_science_pack, n)
-      player.print({"gui.hm-cheat-print-added-science", tostring(added)})
+      Economy.add("gas", n)
+      player.print({"gui.hm-cheat-print-added-science", tostring(n)})
     end
     return true
   end

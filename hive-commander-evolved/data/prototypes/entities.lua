@@ -252,10 +252,6 @@ local function make_proxy(name, color, footprint, selection, anim_override)
   return proxy
 end
 
-local spawner_ghost = make_proxy(shared.entities.spawner_ghost, col_hive, {{-2.2, -2.2}, {2.2, 2.2}}, {{-2.5, -2.5}, {2.5, 2.5}})
-local col_spitter = {r = 0.45, g = 0.85, b = 0.20, a = 1}
-local spitter_spawner_ghost = make_proxy(shared.entities.spitter_spawner_ghost, col_spitter, {{-2.2, -2.2}, {2.2, 2.2}}, {{-2.5, -2.5}, {2.5, 2.5}})
-
 local worm_colors = {
   small    = {r = 0.50, g = 0.20, b = 0.60, a = 1},
   medium   = {r = 0.55, g = 0.10, b = 0.65, a = 1},
@@ -270,31 +266,34 @@ for _, tier in pairs(shared.worm_tiers) do
 end
 
 -- ============================================
--- ── ХИМИЧЕСКИЙ УЛЕЙ ──
+-- ── Extractor: grown on a gas vent, worked by drones ──
 -- ============================================
-local chemical_hive = table.deepcopy(assembling_proto)
-chemical_hive.name = shared.entities.chemical_hive
-chemical_hive.localised_name = {"entity-name." .. shared.entities.chemical_hive}
-chemical_hive.localised_description = {"entity-description." .. shared.entities.chemical_hive}
-chemical_hive.minable = {mining_time = 0.5, result = shared.items.chemical_hive}
-chemical_hive.max_health = 1000
-chemical_hive.energy_source = {type = "void"}
-chemical_hive.energy_usage = "1W"
-chemical_hive.crafting_categories = {"chemistry"}
-chemical_hive.crafting_speed = 1
-chemical_hive.icon = space_age_assets.icons.chemical_hive
-chemical_hive.icon_size = space_age_assets.icon_size
-chemical_hive.icons = nil
+local extractor = table.deepcopy(data.raw["container"]["iron-chest"])
+extractor.name = shared.entities.extractor
+extractor.localised_name = {"entity-name." .. shared.entities.extractor}
+extractor.localised_description = {"entity-description." .. shared.entities.extractor}
+extractor.minable = {mining_time = 0.5, result = shared.items.extractor}
+extractor.max_health = 750
+extractor.inventory_size = 0
+extractor.icon = space_age_assets.icons.extractor
+extractor.icon_size = space_age_assets.icon_size
+extractor.icons = nil
+extractor.picture = space_age_assets.simple_entity_sprite("vulcanus-chimney", 1, 0.7)
+extractor.collision_box = {{-1.4, -1.4}, {1.4, 1.4}}
+extractor.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
+extractor.circuit_connector = nil
+extractor.circuit_wire_max_distance = 0
+lock_decon(extractor)
 
-chemical_hive.light = {intensity = 0.4, size = 15, color = {r = 0, g = 1, b = 0}}
-
-chemical_hive.graphics_set = {animation = space_age_assets.simple_entity_sprite("vulcanus-chimney", 1, 0.7)}
-
-chemical_hive.collision_box = {{-1.4, -1.4}, {1.4, 1.4}}
-chemical_hive.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
-chemical_hive.next_upgrade_target = nil
-chemical_hive.next_upgrade = nil
-lock_decon(chemical_hive)
+-- ── Drone: gathers minerals and gas for a Hatchery ──
+local drone = table.deepcopy(hive_worker)
+drone.name = shared.entities.drone
+drone.localised_name = {"entity-name." .. shared.entities.drone}
+drone.localised_description = {"entity-description." .. shared.entities.drone}
+drone.max_health = 60
+drone.movement_speed = hive_worker.movement_speed * 0.8
+-- Drones walk through everything, so a stream of them never blocks a building site.
+drone.collision_mask = {layers = {}}
 
 -- ============================================
 -- ЮНИТЫ УЛЬЯ (кусаки / плеваки)
@@ -535,7 +534,6 @@ data:extend({
 
 data:extend({
   hive, hive_node, hive_lab, hive_worker, hive_storage, pollution_gen,
-  spawner_ghost, spitter_spawner_ghost,
-  chemical_hive
+  extractor, drone
 })
 for _, w in pairs(worm_proxies) do data:extend{w} end

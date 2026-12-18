@@ -73,7 +73,7 @@ function M.add_task(player, opts)
   if not (player and player.valid) then return false end
   local q = get_queue(player.index)
   if #q.tasks >= shared.production.max_queue then
-    player.print({"", "Очередь переполнена (макс ", tostring(shared.production.max_queue), ")"})
+    player.print({"gui.hm-msg-queue-full", tostring(shared.production.max_queue)})
     return false
   end
   local mult = M.get_speed(player.index)
@@ -85,6 +85,7 @@ function M.add_task(player, opts)
     count_remaining  = opts.count,
     base_interval    = opts.interval,
     base_cost        = opts.base_cost,
+    base_gas         = opts.base_gas or 0,
     upgrade_consume  = opts.upgrade_consume,
     upgrade_create   = opts.upgrade_create,
     entity           = opts.entity,
@@ -105,12 +106,8 @@ end
 local function refund_task(player, task)
   if not (player and player.valid) then return end
   local mult = M.get_speed(player.index)
-  local refund = (task.base_cost or 0) * (task.count_remaining or 0) * mult
-  if refund > 0 then
-    pcall(function()
-      player.insert{name = shared.items.pollution, count = refund}
-    end)
-  end
+  local left = (task.count_remaining or 0) * mult
+  Cost.refund(shared.price((task.base_cost or 0) * left, (task.base_gas or 0) * left))
 end
 
 function M.cancel_task(player_index, idx)
@@ -171,23 +168,22 @@ function M.cycle_speed(player_index)
   if new_M > MAX_SPEED then new_M = 1 end
 
   local q = get_queue(player_index)
-  local total_base_remaining = 0
+  -- A faster queue costs that many times more, for what is still queued.
+  local minerals, gas = 0, 0
   for _, t in ipairs(q.tasks) do
-    total_base_remaining = total_base_remaining + (t.base_cost or 0) * (t.count_remaining or 0)
+    minerals = minerals + (t.base_cost or 0) * (t.count_remaining or 0)
+    gas      = gas      + (t.base_gas  or 0) * (t.count_remaining or 0)
   end
-  local diff = total_base_remaining * (new_M - old_M)
-
-  if diff > 0 then
-    local ok = Cost.consume(player.surface, player.position, diff, 0)
+  local step = new_M - old_M
+  if step > 0 then
+    local extra = shared.price(minerals * step, gas * step)
+    local ok = Cost.consume(player.surface, player.position, extra, 0)
     if not ok then
-      player.print({"", "Недостаточно загрязнения для скорости ×", tostring(new_M),
-                    ". Нужно ещё ", tostring(diff)})
+      player.print({"gui.hm-msg-speed-not-enough", tostring(new_M), Cost.format(extra)})
       return
     end
-  elseif diff < 0 then
-    pcall(function()
-      player.insert{name = shared.items.pollution, count = -diff}
-    end)
+  elseif step < 0 then
+    Cost.refund(shared.price(minerals * -step, gas * -step))
   end
 
   speeds[player_index] = new_M
@@ -210,7 +206,7 @@ function M.cycle_speed(player_index)
     end
   end
 
-  player.print({"", "Скорость производства: ×", tostring(new_M)})
+  player.print({"gui.hm-msg-speed-set", tostring(new_M)})
   M.rebuild_gui(player)
 end
 

@@ -246,10 +246,6 @@ function M.tick()
             tech.researched = true
             local recipe = hive.force.recipes[shared.recipes.hive_node]
             if recipe then recipe.enabled = true end
-            recipe = hive.force.recipes[shared.recipes.hive_spawner]
-            if recipe then recipe.enabled = true end
-            recipe = hive.force.recipes[shared.recipes.hive_spitter_spawner]
-            if recipe then recipe.enabled = true end
             recipe = hive.force.recipes[shared.recipes.promote_node]
             if recipe then recipe.enabled = true end
           end

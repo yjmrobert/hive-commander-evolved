@@ -7,6 +7,7 @@ This is a fork of [Hive Commander](https://mods.factorio.com/mod/Hive_Commander)
 - Factorio 2.1 support.
 - Engineers can build normally. In 1.8.1, anything an engineer placed was destroyed and its item lost.
 - Fixes for unit orders not being saved, and for receding creep turning all ground to grass.
+- A new economy in 2.0: drones gather minerals and gas, in place of pollution income.
 
 The full list is in the [changelog](hive-commander-evolved/changelog.txt), and how to play is in the [guide](hive-commander-evolved/readme.md).
 

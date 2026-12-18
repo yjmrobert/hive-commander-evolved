@@ -1,7 +1,7 @@
 
 -- Test-only code, appended to a throwaway copy of the mod's control.lua.
 local test_modules = {}
-for _, m in pairs({"director", "force", "production_queue", "bonuses_panel", "cheats", "promote", "summon_demolisher", "toxic_growth_gui"}) do
+for _, m in pairs({"director", "force", "production_queue", "bonuses_panel", "cheats", "promote", "summon_demolisher", "toxic_growth_gui", "economy", "hatchery_gui"}) do
   test_modules[m] = require("script." .. m)
 end
 local function buttons(el, out)
@@ -46,7 +46,7 @@ do
   script.on_nth_tick(7, function()
     local all_ok, seen = true, 0
     for _, surface in pairs(game.surfaces) do
-      for _, name in pairs{shared.entities.hive_storage, shared.entities.hive, shared.entities.hive_node, shared.entities.hive_lab, shared.entities.chemical_hive, "hm-toxic-growth"} do
+      for _, name in pairs{shared.entities.hive_storage, shared.entities.hive, shared.entities.hive_node, shared.entities.hive_lab, shared.entities.extractor, "hm-toxic-growth"} do
         if prototypes.entity[name] then
           local ok, n = same(name, Find.by_name(surface, name), surface.find_entities_filtered{name = name})
           all_ok = all_ok and ok; seen = seen + n

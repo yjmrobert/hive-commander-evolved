@@ -12,6 +12,8 @@ local Cost      = require("script.cost")
 local ProductionQueue = require("script.production_queue")
 local Rally     = require("script.rally")
 local ToxicGrowthGUI = require("script.toxic_growth_gui")
+local HatcheryGUI = require("script.hatchery_gui")
+local Economy   = require("script.economy")
 
 local M = {}
 
@@ -23,6 +25,12 @@ end
 
 local DEMOLISHABLE = shared.demolish.costs
 local DEMOLISH_PCT = shared.demolish.pct or 0.5
+
+-- What demolishing `name` gives back, as text.
+local function demolish_refund_text(name)
+  local price = DEMOLISHABLE[name] or shared.price(0)
+  return Cost.format(shared.price(math.floor(price.minerals * DEMOLISH_PCT), math.floor(price.gas * DEMOLISH_PCT)))
+end
 
 M.demolish_targets = {}
 M.frame_entities = {}
@@ -106,10 +114,8 @@ local main_buildings =
   {item = shared.items.hive,                 recipe = shared.recipes.hive},
   {item = shared.items.hive_node,            recipe = shared.recipes.hive_node},
   {item = shared.items.promote_node,         recipe = shared.recipes.promote_node},
+  {item = shared.items.extractor,            recipe = shared.recipes.extractor},
   {item = shared.items.hive_lab,             recipe = shared.recipes.hive_lab},
-  {item = shared.items.chemical_hive,        recipe = shared.recipes.chemical_hive},
-  {item = shared.items.hive_spawner,         recipe = shared.recipes.hive_spawner},
-  {item = shared.items.hive_spitter_spawner, recipe = shared.recipes.hive_spitter_spawner},
   {item = shared.items.hive_barracks,        recipe = shared.recipes.hive_barracks},
   {item = shared.items.mutation_altar,       recipe = shared.recipes.mutation_altar},
   {item = shared.items.pollution_generator,  recipe = shared.recipes.pollution_generator},
@@ -235,9 +241,10 @@ function M.join(player)
   refill_loadout(player)
   M.update_hive_buttons(player)
   Anchor.ensure_hive_available(player)
-  local start_pol = shared.starting_pollution or 1000
-  player.insert{name = shared.items.pollution, count = start_pol}
-  player.print({"gui.hm-msg-received-pollution", tostring(start_pol)})
+  local start = shared.economy.starting_minerals
+  Economy.get("minerals")  -- creates the pool before the first grant
+  Economy.add("minerals", start)
+  player.print({"gui.hm-msg-received-pollution", Cost.format(shared.price(start))})
   player.print({"gui.hm-hive-joined"})
   Guidance.on_join(player)
 end
@@ -370,8 +377,6 @@ function M.show_demolish_button(player, entity, anchor_type)
   local old = player.gui.relative["hm-demolish-gui"]
   if old and old.valid then old.destroy() end
 
-  local refund = math.floor((DEMOLISHABLE[entity.name] or 0) * DEMOLISH_PCT)
-
   local frame = player.gui.relative.add{
     type = "frame",
     name = "hm-demolish-gui",
@@ -382,7 +387,7 @@ function M.show_demolish_button(player, entity, anchor_type)
   local btn = frame.add{
     type = "button",
     name = "hm-demolish-button",
-    caption = {"gui.hm-demolish-button", tostring(refund)}
+    caption = {"gui.hm-demolish-button", demolish_refund_text(entity.name)}
   }
   btn.style.minimal_width = 200
   M.demolish_targets[player.index] = entity
@@ -399,16 +404,10 @@ function M.on_gui_click(event)
   if name == "hm-demolish-button" then
     local entity = M.demolish_targets[event.player_index]
     if entity and entity.valid then
-      local cost = DEMOLISHABLE[entity.name] or 0
-      local refund = math.floor(cost * DEMOLISH_PCT)
-      if refund > 0 then
-        pcall(function()
-          player.insert{name = shared.items.pollution, count = refund}
-        end)
-      end
+      local refund = Cost.refund(DEMOLISHABLE[entity.name], DEMOLISH_PCT)
       local display_name = entity.name
       entity.destroy({raise_destroy = true})
-      player.print({"gui.hm-msg-demolished", {"entity-name." .. display_name}, tostring(refund)})
+      player.print({"gui.hm-msg-demolished", {"entity-name." .. display_name}, Cost.format(refund)})
     end
     M.demolish_targets[event.player_index] = nil
     M.frame_entities[event.player_index] = nil
@@ -418,6 +417,7 @@ function M.on_gui_click(event)
     if f2 and f2.valid then f2.destroy() end
     local f3 = player.gui.screen["hm-altar-gui"]
     if f3 and f3.valid then f3.destroy() end
+    HatcheryGUI.close(player)
     pcall(function() player.opened = nil end)
     return
   end
@@ -448,12 +448,6 @@ function M.on_gui_click(event)
     if f and f.valid then f.destroy() end
     return
   end
-  if name == "hm-close-spawner" then
-    local f = player.gui.screen["hm-spawner-gui"]
-    if f and f.valid then f.destroy() end
-    return
-  end
-
   if name == "hm-tg-close" then
     ToxicGrowthGUI.on_gui_click(event)
     return
@@ -469,8 +463,8 @@ function M.on_gui_click(event)
       player.print({"gui.hm-msg-barracks-not-found"}); return
     end
     local mult = ProductionQueue.get_speed(player.index)
-    local total = info.cost * info.pack * mult
-    local ok = Cost.consume(player.surface, player.position, total, 0)
+    local total = shared.price(info.cost * info.pack * mult, (info.gas or 0) * info.pack * mult)
+    local ok, reason, short = Cost.consume(player.surface, player.position, total, 0)
     if ok then
       local interval = ProductionQueue.recruit_interval(kind, tier)
       ProductionQueue.add_task(player, {
@@ -479,13 +473,14 @@ function M.on_gui_click(event)
         count         = info.pack,
         interval      = interval,
         base_cost     = info.cost,
+        base_gas      = info.gas or 0,
         entity        = building,
         pos           = {x = building.position.x, y = building.position.y},
         surface_index = building.surface.index,
       })
       player.print({"gui.hm-msg-queued-recruit", tostring(info.pack), {"entity-name." .. info.name}})
     else
-      player.print({"gui.hm-msg-not-enough-pollution", tostring(total)})
+      Cost.print_charge_failure(player.index, reason, short)
     end
     return
   end
@@ -508,10 +503,10 @@ function M.on_gui_click(event)
       return
     end
     local mult = ProductionQueue.get_speed(player.index)
-    local total = info.upgrade_cost * create * mult
-    local ok = Cost.consume(altar.surface, altar.position, total, 0)
+    local total = shared.price(info.upgrade_cost * create * mult, (info.upgrade_gas or 0) * create * mult)
+    local ok, reason, short = Cost.consume(altar.surface, altar.position, total, 0)
     if not ok then
-      player.print({"gui.hm-msg-not-enough-pollution", tostring(total)}); return
+      Cost.print_charge_failure(player.index, reason, short); return
     end
     local interval = ProductionQueue.upgrade_interval(kind, tier)
     ProductionQueue.add_task(player, {
@@ -521,6 +516,7 @@ function M.on_gui_click(event)
       count            = 1,
       interval         = interval,
       base_cost        = info.upgrade_cost * create,
+      base_gas         = (info.upgrade_gas or 0) * create,
       upgrade_consume  = consume,
       upgrade_create   = create,
       entity           = altar,
@@ -535,64 +531,24 @@ function M.on_gui_click(event)
 
   if name == "hm-toggle-pause" then
     local e = player.opened
-    if not (e and e.valid and (e.name == shared.entities.chemical_hive or e.name == shared.entities.hive_lab)) then
+    if not (e and e.object_name == "LuaEntity" and e.valid and e.name == shared.entities.hive_lab) then
       local id = element.tags and element.tags.entity
-      if id then e = game.get_entity_by_unit_number(id) end
+      e = id and game.get_entity_by_unit_number(id) or nil
     end
-    if e and e.valid then
-      if e.name == shared.entities.hive_lab then
-        local s = State.get()
-        s.hm_paused = s.hm_paused or {}
-        s.hm_paused[e.unit_number] = not (s.hm_paused[e.unit_number] or false)
-        if s.hm_paused[e.unit_number] then
-          player.print({"message.hm-production-paused"}); element.caption = {"gui.hm-resume-btn"}
-        else
-          player.print({"message.hm-production-resumed"}); element.caption = {"gui.hm-pause-btn"}
-        end
+    if e and e.valid and e.name == shared.entities.hive_lab then
+      local s = State.get()
+      s.hm_paused = s.hm_paused or {}
+      s.hm_paused[e.unit_number] = not (s.hm_paused[e.unit_number] or false)
+      if s.hm_paused[e.unit_number] then
+        player.print({"message.hm-production-paused"}); element.caption = {"gui.hm-resume-btn"}
       else
-        if not prototypes.recipe["hm-chemical-pause"] then
-          return
-        end
-        local rec = e.get_recipe()
-        if rec and rec.name == "hm-chemical-pause" then
-          e.set_recipe("hm-chemical-conversion")
-          player.print({"message.hm-production-resumed"}); element.caption = {"gui.hm-pause-btn"}
-        else
-          e.set_recipe("hm-chemical-pause")
-          player.print({"message.hm-production-paused"}); element.caption = {"gui.hm-resume-btn"}
-        end
+        player.print({"message.hm-production-resumed"}); element.caption = {"gui.hm-pause-btn"}
       end
     end
     return
   end
 
-  if name ~= shared.gui.join_button and name ~= shared.gui.reject_button
-   and name ~= "hm-craft-biter" and name ~= "hm-craft-spitter"
-   and name ~= "hm-toggle-pause"
-   and not name:find("^hm%-recruit%-") and not name:find("^hm%-upgrade%-") then return end
-
-  if name == "hm-craft-biter" or name == "hm-craft-spitter" then
-    local cost = (name == "hm-craft-biter" and 10 or 15)
-    local unit_name = (name == "hm-craft-biter" and "small-biter" or "small-spitter")
-    local spawner_id = element.tags and element.tags.entity
-    local spawner = spawner_id and game.get_entity_by_unit_number(spawner_id)
-    if spawner and spawner.valid then
-      local ok = Cost.consume(spawner.surface, spawner.position, cost, 0)
-      if ok then
-        local s = State.get()
-        s.pending_spawns = s.pending_spawns or {}
-        s.pending_spawns[#s.pending_spawns + 1] = {
-          unit_name = unit_name, tick = game.tick + 300,
-          surface = spawner.surface, position = spawner.position, force = spawner.force,
-          building = spawner,
-        }
-        player.print({"gui.hm-msg-production-started"})
-      else
-        player.print({"gui.hm-msg-not-enough-pollution", tostring(cost)})
-      end
-    end
-    return
-  end
+  if name ~= shared.gui.join_button and name ~= shared.gui.reject_button then return end
 
   local armed = element.tags and element.tags.armed
   if not armed then
@@ -633,13 +589,13 @@ local function add_recruit_section(parent, title, kind, tiers, barracks_entity)
   for _, tier in ipairs(tiers) do
     local info = info_any[tier]
     if info and prototypes.entity[info.name] then
-      local total = info.cost * info.pack
+      local total = Cost.format(shared.price(info.cost * info.pack, (info.gas or 0) * info.pack))
       local interval_per_unit = ProductionQueue.recruit_interval(kind, tier)
       local total_time = interval_per_unit * info.pack
       local caption = {"", {"entity-name." .. info.name},
                         "  x", tostring(info.pack),
-                        "  —  ", tostring(total),
-                        "  (", tostring(total_time), "с)"}
+                        "  —  ", total,
+                        "  (", tostring(total_time), "s)"}
       local btn = col.add{type = "button", name = "hm-recruit-" .. kind .. "-" .. tier, caption = caption}
       Safe.call("director.recruit_btn_style", function()
         btn.style.minimal_width = 320
@@ -669,7 +625,7 @@ local function add_upgrade_section(parent, title, kind, tiers, altar_entity)
     if info and info.upgrade_to and prototypes.entity[info.name] and prototypes.entity[info.upgrade_to] then
       local consume = info.upgrade_consume or info.pack
       local create  = info.upgrade_create  or info.pack
-      local total = info.upgrade_cost * create
+      local total = Cost.format(shared.price(info.upgrade_cost * create, (info.upgrade_gas or 0) * create))
       local interval_per_unit = ProductionQueue.upgrade_interval(kind, tier)
       local total_time = interval_per_unit
 
@@ -677,8 +633,8 @@ local function add_upgrade_section(parent, title, kind, tiers, altar_entity)
         tostring(consume), "× ", {"entity-name." .. info.name},
         "  →  ",
         tostring(create), "× ", {"entity-name." .. info.upgrade_to},
-        "  —  ", tostring(total),
-        "  (", tostring(total_time), "с)"}
+        "  —  ", total,
+        "  (", tostring(total_time), "s)"}
 
       local btn = col.add{type = "button", name = "hm-upgrade-" .. kind .. "-" .. tier, caption = caption}
       Safe.call("director.upgrade_btn_style", function()
@@ -727,11 +683,10 @@ local function build_barracks_frame(player, entity)
   local close_flow = body.add{type = "flow", direction = "horizontal"}
   close_flow.style.top_margin = 8
   close_flow.style.horizontal_align = "right"
-  local demo_cost = DEMOLISHABLE[entity.name] or 0
   close_flow.add{
     type = "button",
     name = "hm-demolish-button",
-    caption = {"gui.hm-demolish-button", tostring(math.floor(demo_cost * DEMOLISH_PCT))},
+    caption = {"gui.hm-demolish-button", demolish_refund_text(entity.name)},
   }
   close_flow.add{
     type = "button",
@@ -776,11 +731,10 @@ local function build_altar_frame(player, entity)
   local close_flow = body.add{type = "flow", direction = "horizontal"}
   close_flow.style.top_margin = 8
   close_flow.style.horizontal_align = "right"
-  local demo_cost = DEMOLISHABLE[entity.name] or 0
   close_flow.add{
     type = "button",
     name = "hm-demolish-button",
-    caption = {"gui.hm-demolish-button", tostring(math.floor(demo_cost * DEMOLISH_PCT))},
+    caption = {"gui.hm-demolish-button", demolish_refund_text(entity.name)},
   }
   close_flow.add{
     type = "button",
@@ -802,6 +756,7 @@ local allowed_entity_gui =
   ["hm-hive-barracks"]           = true,
   ["hm-mutation-altar"]          = true,
   ["hm-toxic-growth"]            = true,
+  [shared.entities.extractor]    = true,
 }
 
 function M.on_gui_opened(event)
@@ -816,52 +771,15 @@ function M.on_gui_opened(event)
   if event.entity and event.entity.valid then
     local name = event.entity.name
 
-    if name == shared.entities.hive or name == shared.entities.hive_node then
-      local chest
-      if name == shared.entities.hive then
-        chest = Network.primary_chest(event.entity)
-      else
-        local hive = Creatures.cached_nearest_hive(event.entity, Hive.all())
-        if hive and hive.valid then chest = Network.primary_chest(hive) end
-      end
-      if chest and chest.valid then
-        player.opened = chest
-        if name == shared.entities.hive_node then
-          M.show_demolish_button(player, event.entity,
-                                  defines.relative_gui_type.container_gui)
-        end
-        return
-      end
+    -- A Hatchery or an Extractor shows its drones.
+    if name == shared.entities.hive or name == shared.entities.extractor then
+      player.opened = nil
+      HatcheryGUI.build(player, event.entity)
+      return
     end
 
-    if name == "hm-spawner-ghost" or name == "hm-spitter-spawner-ghost" then
-      local frame = player.gui.screen.add{
-        type    = "frame",
-        name    = "hm-spawner-gui",
-        caption = {"gui.hm-spawner-caption"},
-      }
-      frame.force_auto_center()
-      frame.add{type = "label", caption = {"gui.hm-spawner-label"}}
-      frame.add{
-        type    = "button",
-        name    = "hm-craft-biter",
-        caption = {"gui.hm-spawner-craft-biter"},
-        tags    = {entity = event.entity.unit_number},
-      }
-      frame.add{
-        type    = "button",
-        name    = "hm-craft-spitter",
-        caption = {"gui.hm-spawner-craft-spitter"},
-        tags    = {entity = event.entity.unit_number},
-      }
-      local hint = frame.add{type = "label", caption = {"gui.hm-spawner-hint"}}
-      hint.style.font_color = {r = 0.8, g = 0.8, b = 0.6}
-      frame.add{
-        type    = "button",
-        name    = "hm-close-spawner",
-        caption = {"gui.hm-spawner-close"},
-      }
-      player.opened = nil
+    if name == shared.entities.hive_node then
+      M.show_demolish_button(player, event.entity, defines.relative_gui_type.roboport_gui)
       return
     end
 
@@ -885,12 +803,9 @@ function M.on_gui_opened(event)
       return
     end
 
-    if name == shared.entities.chemical_hive or name == shared.entities.hive_lab then
+    if name == shared.entities.hive_lab then
       player.opened = event.entity
-      local anchor = (name == shared.entities.hive_lab)
-                        and defines.relative_gui_type.lab_gui
-                        or  defines.relative_gui_type.assembling_machine_gui
-      M.show_demolish_button(player, event.entity, anchor)
+      M.show_demolish_button(player, event.entity, defines.relative_gui_type.lab_gui)
       return
     end
   end

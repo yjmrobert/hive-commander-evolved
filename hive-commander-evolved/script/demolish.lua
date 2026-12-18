@@ -10,6 +10,7 @@
 
 local shared = require("shared")
 local State  = require("script.state")
+local Cost   = require("script.cost")
 
 local M = {}
 
@@ -52,7 +53,7 @@ local function find_best_unit(player, target)
   end)
   if ok and selected then
     for _, ent in pairs(selected) do
-      if ent and ent.valid and ent.name ~= shared.entities.hive_worker then
+      if ent and ent.valid and ent.name ~= shared.entities.hive_worker and ent.name ~= shared.entities.drone then
         candidates[#candidates + 1] = ent
       end
     end
@@ -68,7 +69,7 @@ local function find_best_unit(player, target)
       radius   = 100,
     }
     for _, u in pairs(nearby) do
-      if u and u.valid and u.name ~= shared.entities.hive_worker then
+      if u and u.valid and u.name ~= shared.entities.hive_worker and u.name ~= shared.entities.drone then
         candidates[#candidates + 1] = u
       end
     end
@@ -176,24 +177,15 @@ function M.tick()
       local dy = unit.position.y - entity.position.y
       if dx*dx + dy*dy <= ARRIVAL_RADIUS_TILES * ARRIVAL_RADIUS_TILES then
         -- Сносим!
-        local cost   = shared.demolish.costs[entity.name] or 0
-        local refund = math.floor(cost * (shared.demolish.pct or 0.5))
+        local refund = Cost.refund(shared.demolish.costs[entity.name], shared.demolish.pct or 0.5)
         local player = game.get_player(job.player_index)
-
-        if refund > 0 and player and player.valid then
-          pcall(function()
-            player.insert{name = shared.items.pollution, count = refund}
-          end)
-        end
         local name = entity.name
         entity.destroy({raise_destroy = true})
 
         if player and player.valid then
-          player.print({"", "Кусак снёс ", {"entity-name." .. name},
-                        ". Возврат: ", tostring(refund)})
+          player.print({"gui.hm-msg-demolished", {"entity-name." .. name}, Cost.format(refund)})
         end
-        dbg(("done unit=%d target=%s refund=%d")
-            :format(unit_number, name, refund))
+        dbg(("done unit=%d target=%s"):format(unit_number, name))
 
         jobs[unit_number] = nil
       end
