@@ -362,7 +362,14 @@ local function on_gui_closed_dispatch(event)
 end
 script.on_event(e.on_gui_closed, timed("on_gui_closed", on_gui_closed_dispatch))
 
-script.on_event(e.on_player_mined_entity, timed("on_player_mined_entity", Director.on_player_mined_entity))
+-- Unit control listens to this event too. Its handler used to replace the Director's,
+-- so a Hatchery mined while rooting left its storage behind and its item was lost.
+local function on_player_mined_entity_dispatch(event)
+  Director.on_player_mined_entity(event)
+  local h = UControl.events[defines.events.on_player_mined_entity]
+  if h then h(event) end
+end
+script.on_event(e.on_player_mined_entity, timed("on_player_mined_entity", on_player_mined_entity_dispatch))
 script.on_event(e.on_player_mined_item,   timed("on_player_mined_item",   Director.on_player_mined_item))
 
 local function clear_forbidden(event, inventory_id)
@@ -419,6 +426,7 @@ for event_name, handler in pairs(UControl.events) do
      and event_name ~= defines.events.on_gui_closed
      and event_name ~= defines.events.on_entity_died and event_name ~= defines.events.on_robot_mined_entity
      and event_name ~= defines.events.script_raised_destroy
+     and event_name ~= defines.events.on_player_mined_entity
      and event_name ~= "right-click" then
     script.on_event(event_name, handler)
   end

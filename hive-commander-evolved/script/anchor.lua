@@ -5,6 +5,7 @@ local Hive     = require("script.hive")
 local Safe     = require("script.safe")
 local Force    = require("script.force")
 local Guidance = require("script.guidance")
+local Find     = require("script.find")
 
 local M = {}
 
@@ -54,6 +55,8 @@ local function player_has_hive_path(s, player)
 
   local inv = player.get_main_inventory()
   if inv and inv.get_item_count(shared.items.hive) > 0 then return true end
+  local cursor = player.cursor_stack
+  if cursor and cursor.valid_for_read and cursor.name == shared.items.hive then return true end
 
   local bucket = s.hives_by_player[player.index]
   if bucket then
@@ -172,8 +175,56 @@ local function warn_if_silent_land(record)
   end
 end
 
+-- A storage chest belongs to a Hatchery. One whose Hatchery is gone is removed, and
+-- what it held moves to a storage that is still in use.
+local function remove_orphan_storage(s)
+  local kept, any
+  for id, record in pairs(s.hive_storage) do
+    if not (record.entity and record.entity.valid) then
+      s.hive_storage[id] = nil
+    elseif record.chest and record.chest.valid then
+      kept = kept or {}
+      kept[record.chest.unit_number] = true
+      any = record.chest
+    end
+  end
+  for _, surface in pairs(game.surfaces) do
+    local orphans
+    for _, chest in pairs(Find.by_name(surface, shared.entities.hive_storage)) do
+      if chest.valid and not (kept and kept[chest.unit_number]) then
+        orphans = orphans or {}
+        orphans[#orphans + 1] = chest
+      end
+    end
+    for _, chest in pairs(orphans or {}) do
+      local inv = chest.get_inventory(defines.inventory.chest)
+      local to = any and any.valid and any.get_inventory(defines.inventory.chest)
+      if inv and to then
+        for i = 1, #inv do
+          if inv[i].valid_for_read then to.insert(inv[i]) end
+        end
+      end
+      log_anchor("orphan storage removed at " .. serpent.line(chest.position))
+      chest.destroy()
+    end
+  end
+end
+
+-- Whatever went wrong before, a hive player always has a Hatchery: one on the map,
+-- one rooting, or the item to place one.
+local function hand_out_missing_hives(s)
+  for player_index in pairs(s.joined_players or {}) do
+    local player = game.get_player(player_index)
+    if player and player.valid and player.connected and M.ensure_hive_available(player) then
+      player.print({"message.hm-hive-regranted"})
+    end
+  end
+end
+
 function M.tick()
   local s = State.get()
+  Safe.call("anchor.orphan_storage", function() remove_orphan_storage(s) end)
+  Safe.call("anchor.missing_hives", function() hand_out_missing_hives(s) end)
   if not s.pending_anchor_constructions then return end
 
   local now = game.tick

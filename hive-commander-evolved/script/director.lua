@@ -288,17 +288,15 @@ function M.on_player_mined_entity(event)
   if not M.is_player(player) then return end
   local entity = event.entity
   if entity and entity.valid and entity.name == shared.entities.hive then
-    local s = State.get()
-    local pending = s.pending_anchor_constructions[entity.unit_number]
-    if pending and pending.deadline_tick and game.tick < pending.deadline_tick then
-      Anchor.cancel(entity.unit_number)
-      local chest = Hive.get_chest(entity)
-      if chest and chest.valid then chest.destroy() end
-      Hive.untrack(entity)
-      anchor_cancel_pending[event.player_index] = game.tick
-      player.print({"message.hm-anchor-construction-cancelled"})
-      return
-    end
+    -- Only a Hatchery that is still rooting can be mined, so a mined one is always
+    -- taken back whole: its storage goes with it and the item stays with the player.
+    Anchor.cancel(entity.unit_number)
+    local chest = Hive.get_chest(entity)
+    if chest and chest.valid then chest.destroy() end
+    Hive.untrack(entity)
+    anchor_cancel_pending[event.player_index] = game.tick
+    player.print({"message.hm-anchor-construction-cancelled"})
+    return
   end
   if event.buffer then event.buffer.clear() end
   if entity and entity.valid then
@@ -316,7 +314,8 @@ end
 function M.on_player_mined_item(event)
   local player = game.get_player(event.player_index)
   if not M.is_player(player) then return end
-  if anchor_cancel_pending[event.player_index] == game.tick then
+  if anchor_cancel_pending[event.player_index] == game.tick
+     and event.item_stack and event.item_stack.name == shared.items.hive then
     anchor_cancel_pending[event.player_index] = nil
     return
   end

@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.0.4
+Date: 2026-12-18
+  Bugfixes:
+    - Mining a Hatchery while it is still rooting gives it back, as the message promises. Before, its storage chest stayed on the map, the Hatchery item was lost and the player could never place another.
+    - A hive player who has no Hatchery on the map and none in their inventory is handed a new one within a second.
+    - A storage chest whose Hatchery is gone is removed.
+---------------------------------------------------------------------------------------------------
 Version: 2.0.3
 Date: 2026-12-18
   Features:
