@@ -7,7 +7,7 @@ A Factorio 2.1 mod where you leave your engineer life behind and direct a biter 
 1. Press **Join the Hive** to become the hive director, or **Reject the Hive** to opt out. Both are permanent, so both buttons are two-step: click once to arm, click the red confirm to commit.
 2. You receive one **Hatchery** seed and **400 minerals**. Fly anywhere and pick your ground: plant it beside ore, with a gas vent (crude oil or any other fluid patch) close by. Placement starts a 30-second binding; mine the hive during those seconds to take the seed back.
 3. The finished Hatchery hatches **4 drones**. Drones gather **minerals** from any ore within 40 tiles, and never use the ore up. The read-outs at the top of the screen show minerals, gas and drones; hover for income.
-4. Click the Hatchery to hatch more drones (50 minerals each) or move them between minerals and gas. A Hatchery supports **16 mineral drones**; more than that add nothing.
+4. Click the Hatchery to hatch more drones (75 minerals each) or move them between minerals and gas. A Hatchery supports **16 mineral drones**; more than that add nothing.
 5. Grow an **Extractor** on a gas vent and move up to **3 drones** to it for **gas**. Gas pays for research and advanced units.
 6. **Build** by placing items or ghosts. A hive worker walks from the nearest Hatchery or Creep Tumor and grows the structure on arrival. Tooltips show costs.
 7. **Creep Tumors** extend construction and creep outward. Their number is gated by enemy evolution, and **Spore Blooms** push evolution up.
@@ -22,8 +22,8 @@ The mod fully integrates Unit Control:
 - **Right Click** on the ground — move, attack-move, or attack (game picks the right command by what's under the cursor).
 - **Shift+Right Click** — queue commands.
 - **Alt+A / Alt+M / Alt+P / Alt+S / Alt+H** — attack-move, move, patrol, stop, hold position.
-- **Alt+1..9** — assign the currently selected units to hotkey group N.
-- **1..9** — select hotkey group N. Units can belong to multiple groups.
+- **Ctrl+1..9** — assign the currently selected units to hotkey group N.
+- **Alt+1..9** — select hotkey group N. Units can belong to multiple groups.
 - **Delete** / **Ctrl+Delete** — self-destruct one or all selected units.
 
 The bottom panel shows your current selection with a sprite-button per unit type, plus command buttons.
@@ -36,6 +36,25 @@ Spawning Pool and Mutation Altar use a **production queue** instead of instant s
 - Minerals and gas are spent up front; cancelled tasks refund 100%.
 - The queue panel is in the top-left of the screen. Per-task **pause** and **cancel**; global **pause all** and **clear all**.
 - **×1..×5 speed** button in the header scales the whole queue. Higher speed = shorter intervals, higher cost, with fair refund on downgrade.
+
+## Evolution gates
+
+Stronger units need enemy evolution, which rises with the engineers' pollution and with your Spore Blooms. The Spawning Pool and Mutation Altar show what each unit needs.
+
+| Evolution | Units |
+|---|---|
+| 0% | Small biter |
+| 10% | Small spitter |
+| 15% | Wriggler |
+| 20% / 25% | Medium biter / medium spitter |
+| 40% | Strafer |
+| 50% | Big biter, big spitter, small Destroyer |
+| 70% | Stomper, medium Destroyer |
+| 90% | Behemoths, big Destroyer |
+
+## For engineers: the orbital drop
+
+Engineers have an **Orbital drop** button in the shortcut bar. Pick it, click a free 6×6 spot within build reach, and four gun turrets land inside a ring of stone walls, loaded with the best magazines your force can craft. Hive units under the drop are hit by the impact. Each engineer has their own cooldown, 5 minutes by default (a map setting).
 
 ## Pentapods
 
@@ -81,7 +100,7 @@ All hive research runs on Hive Science Packs, which Evolution Chambers buy with 
 | Item | Minerals | Gas | Notes |
 |---|---|---|---|
 | Hatchery | free | | One seed per player, permanent after 30-second binding. Home of the drones |
-| Drone | 50 | | Hatched at a Hatchery; gathers 45 minerals or 40 gas a minute |
+| Drone | 75 | | Hatched at a Hatchery; gathers 30 minerals or 25 gas a minute |
 | Creep Tumor | 100 | | Extends creep and building reach; count is gated by evolution |
 | Extractor | 75 | | Only on a gas vent; holds 3 gas drones; needs no creep |
 | Evolution Chamber | 150 | | Research; buys science packs with gas |

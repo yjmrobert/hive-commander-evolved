@@ -43,6 +43,7 @@ local ToxicGrowthGUI = require("script.toxic_growth_gui")
 local DestroyerTail = require("script.destroyer_tail")
 local SummonDemolisher = require("script.summon_demolisher")
 local Find = require("script.find")
+local OrbitalDrop = require("script.orbital_drop")
 
 local function auto_research_lab()
   local force = Force.get_hive()
@@ -134,6 +135,7 @@ local function on_tick(event)
   Fog.tick()
   Fog.tick_camera()
   Telemetry.measure("economy", Economy.tick, tick)
+  OrbitalDrop.tick(tick)
 
   if tick % 15 == 0 then
     for _, player in pairs(game.connected_players) do
@@ -240,7 +242,7 @@ end)
 script.on_configuration_changed(function()
   local s = State.get()
 
-  -- Миграция 1.5.0: удаляем Pheromone Vent из старых сейвов.
+  -- Migration 1.5.0: remove the Pheromone Vent from old saves.
   if prototypes.entity["hm-pheromone-vent"] then
     for _, surface in pairs(game.surfaces) do
       local vents = surface.find_entities_filtered{name = "hm-pheromone-vent"}
@@ -379,6 +381,8 @@ end
 script.on_event(e.on_player_crafted_item, timed("on_crafted", on_crafted_dispatch))
 
 local function on_built_dispatch(event)
+  OrbitalDrop.on_built(event)
+  if not (event.entity and event.entity.valid) then return end
   Build.on_built(event)
   Promote.on_built(event)
   if UDeployment.events[defines.events.on_built_entity] then UDeployment.events[defines.events.on_built_entity](event) end
@@ -421,6 +425,8 @@ for event_name, handler in pairs(UControl.events) do
     script.on_event(event_name, handler)
   end
 end
+
+script.on_event(e.on_lua_shortcut, timed("on_lua_shortcut", OrbitalDrop.on_shortcut))
 
 script.on_event("right-click", function(event)
   if Rally.on_right_click(event) then return end

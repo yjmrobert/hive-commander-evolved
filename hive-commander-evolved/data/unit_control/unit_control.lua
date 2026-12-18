@@ -35,7 +35,7 @@ local unit_selection_tool =
   draw_label_for_cursor_render = true,
   entity_filters = {},
   alt_entity_filters = {},
-  mouse_cursor = "move-cursor"  -- ВОТ ЭТА СТРОЧКА
+  mouse_cursor = "move-cursor"  -- the move cursor
 }
 
 local move_cursor =

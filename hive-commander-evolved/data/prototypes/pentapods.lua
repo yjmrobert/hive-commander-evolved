@@ -1,16 +1,16 @@
 -- ============================================
--- ПЕНТАПОДЫ УЛЬЯ (spider-unit) — загружается в data-final-fixes
+-- HIVE PENTAPODS (spider-unit): loaded in data-final-fixes
 -- ============================================
--- ВАЖНО: этот файл вызывается из data-final-fixes.lua, а не из data.lua.
--- Причина: space-age загружает прототипы пентаподов в фазе data.lua ПОСЛЕ
--- нашего мода (см. factorio-current.log). В data.lua data.raw["spider-unit"]
--- пуст, и наши поиски возвращают nil. data-final-fixes запускается ПОСЛЕ
--- space-age, поэтому здесь пентаподы уже есть.
+-- IMPORTANT: this file is called from data-final-fixes.lua, not from data.lua.
+-- Reason: space-age loads the pentapod prototypes in the data.lua phase AFTER
+-- our mod (see factorio-current.log). In data.lua data.raw["spider-unit"]
+-- is empty and our lookups return nil. data-final-fixes runs AFTER
+-- space-age, so the pentapods already exist here.
 
 local shared = require("shared")
 
--- ВАЖНО: wriggler'ы в SA — это type="unit", а strafer'ы/stomper'ы —
--- type="spider-unit". Одна неконсистентность игры — ищем в обоих.
+-- IMPORTANT: wrigglers in SA are type="unit", while strafers and stompers are
+-- type="spider-unit". An inconsistency in the game, so look in both.
 local SPIDER_UNITS = {}
 for name, proto in pairs(data.raw["spider-unit"] or {}) do SPIDER_UNITS[name] = proto end
 for name, proto in pairs(data.raw["unit"] or {})        do SPIDER_UNITS[name] = proto end
@@ -56,13 +56,13 @@ local function make_hive_pentapod(base_name, new_name, hp_mult, dmg_mult, spd_mu
     end
   end
 
-  -- Убираем всё, что может крашить клиент инженера.
+  -- Remove everything that could crash an engineer's client.
   u.dying_trigger_effect = nil
   u.dying_explosion = nil
   u.spawning_time_modifier = nil
   u.working_sound = nil
   u.warcry = nil
-  -- spider_legs должны быть унаследованы, но проверим.
+  -- spider_legs should be inherited, but check.
   if u.spider_legs then
     for _, leg in pairs(u.spider_legs) do
       if leg.leg_injury_animation then leg.leg_injury_animation = nil end
@@ -81,7 +81,7 @@ for _, u in pairs(hive_pentapods) do
   if u then data:extend{u} end
 end
 
--- Items для пентаподов (иконку берём прямо из скопированного hm-юнита)
+-- Items for the pentapods (the icon comes straight from the copied hm unit)
 local pentapod_item_defs = {"hm-wriggler", "hm-strafer", "hm-stomper"}
 for _, item_name in ipairs(pentapod_item_defs) do
   local unit = data.raw["spider-unit"] and data.raw["spider-unit"][item_name]

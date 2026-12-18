@@ -1,5 +1,5 @@
 local shared = require("shared")
--- Панель бонусов улья. Открывается F7.
+-- Hive bonuses panel. Opens with F7.
 
 local Economy = require("script.economy")
 local M = {}

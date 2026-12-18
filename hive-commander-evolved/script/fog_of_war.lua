@@ -1,13 +1,13 @@
--- Туман войны как у инженеров:
---   * Память карты (chart) накапливается по мере разведки юнитами.
---   * Никогда не стирается сама по себе.
---   * ПРИ ПЕРВОМ улье (когда ни у кого ещё нет улья) — разовая очистка
---     всей памяти карты. Дальше копится заново.
---   * Если другой игрок уже поставил свой улей — очистки нет.
---   * Если все ульи уничтожены — флаг сбрасывается, следующая постройка
---     улья снова запустит очистку.
+-- Fog of war like the engineers have:
+--   * Map memory (chart) builds up as units scout.
+--   * It is never erased by itself.
+--   * On the FIRST hive (when nobody has a hive yet) the whole map
+--     memory is cleared once. After that it builds up again.
+--   * If another player already placed a hive, nothing is cleared.
+--   * If all hives are destroyed the flag resets, and the next hive
+--     built triggers the clearing again.
 --
--- Камера ограничена радиусом 96 тайлов от ближайшего источника обзора.
+-- The camera is limited to 96 tiles from the nearest vision source.
 
 local shared = require("shared")
 local State  = require("script.state")
@@ -59,7 +59,7 @@ local function dbg(msg)
   log("[hm-fog] tick=" .. tostring(game.tick) .. " " .. msg)
 end
 
--- ── Источники обзора ───────────────────────────────────────────────────────
+-- ── Vision sources ──
 
 local function gather_sources()
   local list = {}
@@ -112,7 +112,7 @@ local function gather_sources()
   return list
 end
 
--- ── Chart вокруг источника ────────────────────────────────────────────────
+-- ── Chart around a source ──
 
 local function chart_around(force, src)
   local r_chunks = math.ceil(src.radius / CHUNK_SIZE)
@@ -146,7 +146,7 @@ local function chart_sources(sources)
   end
 end
 
--- ── Проверка: есть ли хоть один живой улей у силы hivemind ────────────────
+-- ── Check: does the hivemind force have at least one living hive ──
 
 local function has_any_hive()
   local force = Force.get_hive()
@@ -154,7 +154,7 @@ local function has_any_hive()
   return force ~= nil and force.get_entity_count(shared.entities.hive) > 0
 end
 
--- ── Разовая очистка карты ─────────────────────────────────────────────────
+-- ── One-time map clearing ──
 
 local function purge_all_charts_once()
   local force = Force.get_hive()
@@ -178,7 +178,7 @@ local function purge_all_charts_once()
   dbg("purge: uncharted " .. tostring(count) .. " chunks")
 end
 
--- ── Ограничение камеры игрока ──────────────────────────────────────────────
+-- ── Limiting the player's camera ──
 
 local function nearest_source_to(player, sources)
   local best, best_d2
@@ -196,8 +196,8 @@ local function nearest_source_to(player, sources)
   return best, best_d2
 end
 
--- Жёсткая стенка: если игрок за пределами лимита — мгновенно отбрасываем
--- на границу. Ощущение «врезался в стенку».
+-- Hard wall: a player beyond the limit is pushed back to the
+-- edge at once. It feels like hitting a wall.
 local function pull_player_towards(player, src)
   local dx = player.position.x - src.pos.x
   local dy = player.position.y - src.pos.y
@@ -224,14 +224,14 @@ local function constrain_players(sources)
   end
 end
 
--- ── Публичные хуки ─────────────────────────────────────────────────────────
+-- ── Public hooks ──
 
 function M.tick()
   local s = State.get()
   local hive_exists = has_any_hive()
 
-  -- Сброс флага: если ульев больше нет — следующая постройка вызовет
-  -- очистку заново.
+  -- Flag reset: if no hives are left, the next one built triggers
+  -- the clearing again.
   if not hive_exists then
     if s.fog_purge_done then
       s.fog_purge_done = false
@@ -239,13 +239,13 @@ function M.tick()
     return
   end
 
-  -- Есть улей, но очистка ещё не сделана — делаем (один раз).
+  -- There is a hive but the clearing is not done yet: do it (once).
   if not s.fog_purge_done then
     purge_all_charts_once()
     s.fog_purge_done = true
   end
 
-  -- Периодический chart вокруг источников → память копится.
+  -- Periodic chart around the sources, so memory builds up.
   -- The camera limit below uses the same list, so the map is searched once
   -- every half second instead of five times every tenth of a second.
   if not s.fog_sources or game.tick % CHART_INTERVAL == 0 then
@@ -264,12 +264,12 @@ function M.tick_camera()
 end
 
 function M.on_entity_died(event)
-  -- Память не стирается при смерти источника.
+  -- Memory is not erased when a source dies.
 end
 
 function M.on_init()
   local s = State.get()
-  -- На первом запуске мода флаг = false. Не сбрасываем при загрузке.
+  -- On the mod's first run the flag is false. Do not reset it on load.
   if s.fog_purge_done == nil then
     s.fog_purge_done = false
   end

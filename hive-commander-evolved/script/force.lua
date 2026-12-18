@@ -5,7 +5,7 @@ local State  = require("script.state")
 
 local M = {}
 
--- Рецепты, всегда доступные силе hivemind (не зависят от технологий)
+-- Recipes always available to the hivemind force (independent of technologies)
 local function build_always_enabled()
   local list = {}
   local s = State.get()
@@ -106,7 +106,7 @@ function M.configure(force)
     on_tech(shared.worm[tier].tech, {shared.worm[tier].recipe})
   end
 
-  -- Бараки, Алтарь, Нарост и Разрушители — отдельные технологии.
+  -- Spawning Pool, Altar, Bloom and Destroyers are separate technologies.
   on_tech("hm-hive-barracks",  {"hm-hive-barracks"})
   on_tech("hm-mutation-altar", {"hm-mutation-altar"})
   on_tech("hm-toxic-growth",   {"hm-toxic-growth"})

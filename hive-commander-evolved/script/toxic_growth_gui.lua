@@ -1,4 +1,4 @@
--- Экранный GUI для Токсичного нароста.
+-- On-screen GUI for the Spore Bloom.
 
 local shared = require("shared")
 local TG     = require("script.toxic_growth")

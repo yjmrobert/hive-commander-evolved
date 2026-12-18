@@ -23,6 +23,7 @@ return function(steps, check, place)
     check(p.force.name == "hivemind", "joined the hive force")
     check(p.controller_type == defines.controllers.god, "lost the character")
     check(p.get_main_inventory().get_item_count("hm-hive") == 1, "got a hive to place")
+    check(not p.is_shortcut_available("hm-orbital-drop"), "the director has no orbital drop")
   end
   steps[20] = function(p)
     p.teleport{0, 5}; p.clear_cursor()
@@ -54,13 +55,13 @@ return function(steps, check, place)
   end
   steps[2700] = function(p)
     local r = res()
-    check(r.minerals >= m0 + 20 and r.minerals_per_minute == 180, "drones bring minerals (" .. m0 .. " to " .. r.minerals .. ", " .. r.minerals_per_minute .. " a minute)")
+    check(r.minerals >= m0 + 15 and r.minerals_per_minute == 120, "drones bring minerals (" .. m0 .. " to " .. r.minerals .. ", " .. r.minerals_per_minute .. " a minute)")
     check(p.surface.count_entities_filtered{name = "iron-ore", area = {{19, -25}, {27, -17}}} == 49
       and p.surface.find_entities_filtered{name = "iron-ore", position = {23, -21}, radius = 1, limit = 1}[1].amount == 500, "gathering does not use the ore up")
     local hive = p.surface.find_entities_filtered{name = "hm-hive"}[1]
     check(call("economy", "reassign", hive, "gas") == false, "no gas drones without an extractor")
     check(call("economy", "buy_drone", hive, "minerals") == true and count(p, {name = "hm-drone"}) == 5, "bought a fifth drone")
-    check(res().minerals == r.minerals - 50, "the drone cost 50 minerals")
+    check(res().minerals == r.minerals - 75, "the drone cost 75 minerals")
     m0 = res().minerals
     place(p, "hm-extractor", {30, 30}); p.clear_cursor()
     check(count(p, {name = "hm-extractor"}) + count(p, {ghost_name = "hm-extractor"}) == 0, "extractor refused off a gas vent")
@@ -82,8 +83,8 @@ return function(steps, check, place)
   end
   steps[4490] = function(p)
     local r = res()
-    check(r.gas > 0 and r.gas_per_minute == 120, "drones bring gas (" .. r.gas .. ", " .. r.gas_per_minute .. " a minute)")
-    check(r.minerals_per_minute == 720, "saturated mineral income is 720 a minute (" .. r.minerals_per_minute .. ")")
+    check(r.gas > 0 and r.gas_per_minute == 75, "drones bring gas (" .. r.gas .. ", " .. r.gas_per_minute .. " a minute)")
+    check(r.minerals_per_minute == 480, "saturated mineral income is 480 a minute (" .. r.minerals_per_minute .. ")")
     call("economy", "add", "gas", 50000)
   end
   steps[4500] = function(p)
@@ -114,6 +115,11 @@ return function(steps, check, place)
       log("[hm-test] item count " .. name .. "=" .. have)
     end
     local b = p.surface.find_entities_filtered{name = "hm-hive-barracks"}[1]
+    p.opened = b
+    local before = res().minerals
+    local clicked = remote.call("hm_test", "click", 1, "hm-recruit-spitter-small")
+    check(clicked and res().minerals == before, "spitters are locked below 10% evolution (clicked " .. tostring(clicked) .. ", " .. before .. " to " .. res().minerals .. ", evolution " .. game.forces.enemy.get_evolution_factor(p.surface) .. ")")
+    p.opened = nil
     for i, u in pairs({"hm-small-biter", "hm-small-spitter", "hm-wriggler", "hm-destroyer-small"}) do
       call("production_queue", "add_task", p, {kind = "recruit", unit_name = u, count = 1, interval = 1, base_cost = 10,
         entity = b, pos = b.position, surface_index = b.surface.index})
@@ -127,7 +133,7 @@ return function(steps, check, place)
     check(count(p, {type = "unit-spawner", force = "enemy", position = {0, 0}, radius = 25}) == 0, "no spawners appear in the hive")
     local fury = p.force.technologies["hm-unit-fury"]
     check(fury.level > steps.fury0 or p.force.research_progress > 0, "lab researches on packs bought with gas")
-    check(res().gas - steps.gas0 <= 20, "research spent gas, against 33 of income (" .. steps.gas0 .. " to " .. res().gas .. ")")
+    check(res().gas - steps.gas0 <= 10, "research spent gas, against 21 of income (" .. steps.gas0 .. " to " .. res().gas .. ")")
     local e1 = game.forces.enemy.get_evolution_factor(p.surface)
     check(e1 > steps.evo0, "spore bloom pushes evolution (" .. steps.evo0 .. " to " .. e1 .. ")")
     for i = 1, 5 do p.surface.create_entity{name = "hm-small-biter", position = {12 + i, 14}, force = p.force} end

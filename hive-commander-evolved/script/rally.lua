@@ -1,12 +1,12 @@
--- Точки сбора для Барака и Алтаря.
--- ПКМ при открытом GUI здания задаёт точку сбора.
--- Новые юниты идут туда и остаются там (stop-команда), после чего
--- монитор о них забывает — игрок волен выделить и отправить в бой.
+-- Rally points for the Spawning Pool and Mutation Altar.
+-- Right Click with the building's GUI open sets the rally point.
+-- New units walk there and stay (stop command), after which
+-- the monitor forgets them: the player is free to select them and send them to fight.
 --
--- ВАЖНО: game.get_entity_by_unit_number() не резолвит assembling-machine
--- в Factorio 2.0 (unit_number для этого типа не работает через API).
--- Поэтому храним в tags не unit_number, а имя + позицию здания,
--- и находим его через find_entities_filtered{position=..., radius=2}.
+-- IMPORTANT: game.get_entity_by_unit_number() does not resolve an assembling-machine
+-- in Factorio 2.0 (unit_number does not work through the API for this type).
+-- So the tags store the building's name and position, not its unit_number,
+-- and it is found with find_entities_filtered{position=..., radius=2}.
 
 local shared = require("shared")
 local State  = require("script.state")
@@ -20,9 +20,9 @@ local RALLY_BUILDINGS = {
 
 local RALLY_GUI_NAMES = {"hm-barracks-gui", "hm-altar-gui"}
 
--- Допуски в тайлах.
-local ARRIVE_RADIUS_SQ  = 4 * 4       -- на этом расстоянии считаем "прибыл"
-local FORGET_RADIUS_SQ  = 40 * 40     -- ушёл совсем далеко — забываем
+-- Tolerances in tiles.
+local ARRIVE_RADIUS_SQ  = 4 * 4       -- at this distance the unit counts as arrived
+local FORGET_RADIUS_SQ  = 40 * 40     -- gone very far: forget it
 local HOLD_COMMAND = {type = defines.command.stop, speed = 0}
 
 local function get_rallies()
@@ -37,7 +37,7 @@ local function get_rally_units()
   return s.hm_rally_units
 end
 
--- ── Публичное API ─────────────────────────────────────────────────────────
+-- ── Public API ──
 
 function M.get_rally_for_building(building)
   if not (building and building.valid and building.unit_number) then return nil end
@@ -57,7 +57,7 @@ function M.clear_rally(building)
   get_rallies()[building.unit_number] = nil
 end
 
--- Отправить юнита к точке сбора + зарегистрировать в мониторе.
+-- Send a unit to the rally point and register it with the monitor.
 function M.send_to_rally(unit, building)
   if not (unit and unit.valid and building and building.valid) then return end
   local rally = M.get_rally_for_building(building)
@@ -83,10 +83,10 @@ function M.send_to_rally(unit, building)
   }
 end
 
--- ── Монитор удержания позиции ─────────────────────────────────────────────
+-- ── Hold-position monitor ──
 --
--- Работает только пока юнит ИДЁТ к точке. Как только дошёл и получил
--- stop — забываем. Игрок сам решит, что с ним делать.
+-- Runs only while the unit is WALKING to the point. Once it arrives and gets
+-- a stop command, forget it. The player decides what to do with it.
 
 function M.tick()
   local list = get_rally_units()
@@ -108,12 +108,12 @@ function M.tick()
       local cmd = unit.commandable
 
       if d2 > FORGET_RADIUS_SQ then
-        -- Игрок увёл юнита — забываем.
+        -- The player led the unit away: forget it.
         to_remove = to_remove or {}
         to_remove[#to_remove + 1] = uid
       elseif not rec.arrived then
         if d2 <= ARRIVE_RADIUS_SQ and cmd then
-          -- Прибыл — ставим на удержание и забываем.
+          -- Arrived: set it to hold and forget it.
           pcall(function() cmd.set_command(HOLD_COMMAND) end)
           to_remove = to_remove or {}
           to_remove[#to_remove + 1] = uid
@@ -127,14 +127,14 @@ function M.tick()
   end
 end
 
--- При сносе/смерти здания — точку убираем, но юнитов не трогаем.
--- Они останутся на месте, пока игрок не прикажет иначе.
+-- When the building is demolished or dies, drop the point but leave the units alone.
+-- They stay where they are until the player orders otherwise.
 function M.on_entity_removed(entity)
   if not (entity and entity.valid and entity.unit_number) then return end
   get_rallies()[entity.unit_number] = nil
 end
 
--- ── Поиск открытого здания ────────────────────────────────────────────────
+-- ── Finding the open building ──
 
 local function find_open_rally_building(player)
   if not (player and player.valid) then return nil end
@@ -159,7 +159,7 @@ local function find_open_rally_building(player)
   return nil
 end
 
--- ── ПКМ ───────────────────────────────────────────────────────────────────
+-- ── Right Click ──
 
 function M.on_right_click(event)
   local player = game.get_player(event.player_index)

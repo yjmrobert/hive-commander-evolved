@@ -1,10 +1,10 @@
--- Очередь производства юнитов улья.
+-- Production queue for hive units.
 
 local shared    = require("shared")
 local State     = require("script.state")
 local Force     = require("script.force")
 local Cost      = require("script.cost")
-local Rally     = require("script.rally") -- ВАЖНО: добавлен для точек сбора
+local Rally     = require("script.rally") -- needed for rally points
 local DestroyerTail = require("script.destroyer_tail")
 
 local M = {}
@@ -354,8 +354,8 @@ function M.tick()
               end
               M.rebuild_gui(player)
             else
-              -- Если спавн провалился, отменяем задачу с возвратом
-              player.print({"", "Ошибка производства: не удалось создать ", {"entity-name." .. task.unit_name}, ". Задача отменена."})
+              -- If the spawn failed, cancel the task with a refund
+              player.print({"", "Production failed: could not create ", {"entity-name." .. task.unit_name}, ". The task was cancelled."})
               refund_task(player, task)
               table.remove(q.tasks, 1)
               local new_head = q.tasks[1]
@@ -386,12 +386,12 @@ local function task_sprite(task)
 end
 
 local function format_time(seconds)
-  if seconds <= 0 then return "0с" end
-  if seconds < 60 then return tostring(seconds) .. "с" end
+  if seconds <= 0 then return "0s" end
+  if seconds < 60 then return tostring(seconds) .. "s" end
   local m = math.floor(seconds / 60)
   local s = seconds % 60
-  if s == 0 then return tostring(m) .. "м" end
-  return tostring(m) .. "м " .. tostring(s) .. "с"
+  if s == 0 then return tostring(m) .. "m" end
+  return tostring(m) .. "m " .. tostring(s) .. "s"
 end
 
 local function task_caption(task)
@@ -462,7 +462,7 @@ function M.rebuild_gui(player)
   else
     frame = player.gui.left.add{
       type = "frame", name = GUI_NAME,
-      direction = "vertical", caption = "Производство"
+      direction = "vertical", caption = "Production"
     }
   end
   frame.style.minimal_width = 380
@@ -473,13 +473,13 @@ function M.rebuild_gui(player)
   local pause_all_btn = header_flow.add{
     type = "button",
     name = "hm-prod-pause-all",
-    caption = all_paused and ">> Возобновить" or "|| Пауза всё"
+    caption = all_paused and ">> Resume all" or "|| Pause all"
   }
   pause_all_btn.style.minimal_width = 140
   local clear_btn = header_flow.add{
     type = "button",
     name = "hm-prod-clear",
-    caption = "X Очистить"
+    caption = "X Clear"
   }
   local spacer = header_flow.add{type = "empty-widget", name = "hm-prod-spacer"}
   spacer.style.horizontally_stretchable = true
@@ -488,7 +488,7 @@ function M.rebuild_gui(player)
     name = "hm-prod-speed",
     caption = "×" .. tostring(mult)
   }
-  speed_btn.tooltip = "Скорость производства (клик — следующий пресет ×1..×5)"
+  speed_btn.tooltip = "Production speed (click for the next preset, ×1 to ×5)"
   speed_btn.style.minimal_width = 50
 
   frame.add{type = "line"}
@@ -496,7 +496,7 @@ function M.rebuild_gui(player)
   local max_shown = 8
   for i, task in ipairs(q.tasks) do
     if i > max_shown then
-      frame.add{type = "label", caption = "… и ещё " .. tostring(#q.tasks - max_shown)}
+      frame.add{type = "label", caption = "… and more: " .. tostring(#q.tasks - max_shown)}
       break
     end
 
@@ -528,7 +528,7 @@ function M.rebuild_gui(player)
     caption.style.minimal_width = 140
 
     local secs = task_remaining_seconds(task, mult)
-    local time_text = task.paused and "пауза" or format_time(secs)
+    local time_text = task.paused and "paused" or format_time(secs)
     local time_lbl = row.add{type = "label", name = "hm-prod-time-" .. i, caption = time_text}
     time_lbl.style.minimal_width = 60
 
@@ -537,7 +537,7 @@ function M.rebuild_gui(player)
       name = "hm-prod-task-pause-" .. i,
       caption = task.paused and ">>" or "||"
     }
-    pause_btn.tooltip = task.paused and "Возобновить" or "Пауза"
+    pause_btn.tooltip = task.paused and "Resume" or "Pause"
     pause_btn.style.width = 36
     pause_btn.style.height = 28
 
@@ -546,7 +546,7 @@ function M.rebuild_gui(player)
       name = "hm-prod-task-cancel-" .. i,
       caption = "X"
     }
-    cancel_btn.tooltip = "Отменить (возврат 100%)"
+    cancel_btn.tooltip = "Cancel (100% refund)"
     cancel_btn.style.width = 36
     cancel_btn.style.height = 28
 
@@ -577,7 +577,7 @@ function M.refresh_gui_values(player)
   local all_paused = queue_all_paused(q)
   local pause_all_btn = find_child(frame, "hm-prod-pause-all")
   if pause_all_btn and pause_all_btn.valid then
-    local new_cap = all_paused and ">> Возобновить" or "|| Пауза всё"
+    local new_cap = all_paused and ">> Resume all" or "|| Pause all"
     pcall(function()
       if pause_all_btn.caption ~= new_cap then pause_all_btn.caption = new_cap end
     end)
@@ -594,7 +594,7 @@ function M.refresh_gui_values(player)
   for i, task in ipairs(q.tasks) do
     local time_lbl = find_child(frame, "hm-prod-time-" .. i)
     if time_lbl and time_lbl.valid then
-      local new_text = task.paused and "пауза" or format_time(task_remaining_seconds(task, mult))
+      local new_text = task.paused and "paused" or format_time(task_remaining_seconds(task, mult))
       pcall(function()
         if time_lbl.caption ~= new_text then time_lbl.caption = new_text end
       end)

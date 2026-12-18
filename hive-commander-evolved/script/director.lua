@@ -15,6 +15,8 @@ local ToxicGrowthGUI = require("script.toxic_growth_gui")
 local HatcheryGUI = require("script.hatchery_gui")
 local Economy   = require("script.economy")
 
+local OrbitalDrop = require("script.orbital_drop")
+
 local M = {}
 
 local DEBUG_GUI = false
@@ -108,7 +110,7 @@ function M.apply(player)
   player.clear_cursor()
 end
 
--- Здания на первой странице quickbar.
+-- Buildings on the first quickbar page.
 local main_buildings =
 {
   {item = shared.items.hive,                 recipe = shared.recipes.hive},
@@ -121,13 +123,13 @@ local main_buildings =
   {item = shared.items.pollution_generator,  recipe = shared.recipes.pollution_generator},
 }
 
--- Здания для второй страницы quickbar (перед червями).
+-- Buildings for the second quickbar page (before the worms).
 local page2_buildings =
 {
   {item = "hm-toxic-growth", recipe = "hm-toxic-growth"},
 }
 
--- Hive In Space: Споро-Ракета и Космический улей.
+-- Hive In Space: Spore Rocket and Space Hive.
 local space_buildings = {}
 if prototypes.item["his-spore-rocket"] then
   space_buildings[#space_buildings + 1] = {
@@ -245,6 +247,7 @@ function M.join(player)
   Economy.get("minerals")  -- creates the pool before the first grant
   Economy.add("minerals", start)
   player.print({"gui.hm-msg-received-pollution", Cost.format(shared.price(start))})
+  OrbitalDrop.refresh_shortcut(player)
   player.print({"gui.hm-hive-joined"})
   Guidance.on_join(player)
 end
@@ -253,16 +256,16 @@ function M.reject(player)
   if not (player and player.valid) then return end
   if M.is_player(player) or M.is_rejected(player) then return end
   
-  -- Ставим флаг, что игрок отказался
+  -- Flag that the player rejected
   State.get().rejected_players[player.index] = true
   
-  -- СТРАХОВКА: принудительно возвращаем игрока в стандартную силу инженеров
+  -- SAFETY: force the player back into the standard engineer force
   player.force = game.forces.player
-  -- Сбрасываем группу прав на стандартную (если вдруг он был в улье)
+  -- Reset the permission group to the standard one (in case they were in the hive)
   pcall(function()
     player.permission_group = game.permissions.get_group("Default")
   end)
-  -- Если у него вдруг пропал персонаж — создаём его заново
+  -- If their character is somehow gone, create it again
   if not player.character then
     pcall(function() player.create_character() end)
   end
@@ -462,6 +465,8 @@ function M.on_gui_click(event)
     if not (building and building.valid) then
       player.print({"gui.hm-msg-barracks-not-found"}); return
     end
+    local need, have = M.evolution_short(info.name, building.surface)
+    if need then player.print({"gui.hm-msg-needs-evolution", {"entity-name." .. info.name}, need, have}); return end
     local mult = ProductionQueue.get_speed(player.index)
     local total = shared.price(info.cost * info.pack * mult, (info.gas or 0) * info.pack * mult)
     local ok, reason, short = Cost.consume(player.surface, player.position, total, 0)
@@ -492,6 +497,8 @@ function M.on_gui_click(event)
     if not (info and info.upgrade_to) then return end
     local altar = M.frame_entities[event.player_index]
     if not (altar and altar.valid) then player.print({"gui.hm-msg-altar-not-found"}); return end
+    local need, have = M.evolution_short(info.upgrade_to, altar.surface)
+    if need then player.print({"gui.hm-msg-needs-evolution", {"entity-name." .. info.upgrade_to}, need, have}); return end
     local consume = info.upgrade_consume or info.pack
     local create  = info.upgrade_create  or info.pack
     local found_check = altar.surface.find_entities_filtered{
@@ -574,6 +581,16 @@ local function add_section_header(parent, text)
   return lbl
 end
 
+-- A unit is locked until enemy evolution on the building's surface reaches its gate.
+local function evolution_short(unit_name, surface)
+  local need = shared.unit_evolution[unit_name] or 0
+  if need <= 0 then return nil end
+  local have = game.forces.enemy.get_evolution_factor(surface)
+  if have + 1e-9 >= need then return nil end
+  return string.format("%d", math.floor(need * 100 + 0.5)), string.format("%d", math.floor(have * 100))
+end
+M.evolution_short = evolution_short
+
 local function add_recruit_section(parent, title, kind, tiers, barracks_entity)
   local info_any = shared.units[kind]
   if not info_any then return end
@@ -596,6 +613,8 @@ local function add_recruit_section(parent, title, kind, tiers, barracks_entity)
                         "  x", tostring(info.pack),
                         "  —  ", total,
                         "  (", tostring(total_time), "s)"}
+      local need = evolution_short(info.name, barracks_entity.surface)
+      if need then caption = {"", {"entity-name." .. info.name}, "  —  ", {"gui.hm-needs-evolution", need}} end
       local btn = col.add{type = "button", name = "hm-recruit-" .. kind .. "-" .. tier, caption = caption}
       Safe.call("director.recruit_btn_style", function()
         btn.style.minimal_width = 320
@@ -636,6 +655,8 @@ local function add_upgrade_section(parent, title, kind, tiers, altar_entity)
         "  —  ", total,
         "  (", tostring(total_time), "s)"}
 
+      local need = evolution_short(info.upgrade_to, altar_entity.surface)
+      if need then caption = {"", {"entity-name." .. info.upgrade_to}, "  —  ", {"gui.hm-needs-evolution", need}} end
       local btn = col.add{type = "button", name = "hm-upgrade-" .. kind .. "-" .. tier, caption = caption}
       Safe.call("director.upgrade_btn_style", function()
         btn.style.minimal_width = 400

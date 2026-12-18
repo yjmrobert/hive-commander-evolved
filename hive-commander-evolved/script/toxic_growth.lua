@@ -16,9 +16,9 @@ M.EMIT_INTERVAL_TICKS = EMIT_INTERVAL_TICKS
 M.EMIT_AMOUNT         = EMIT_AMOUNT
 M.EVOLUTION_PER_MINUTE = EVOLUTION_PER_MINUTE
 
--- Публичный API для labels.lua.
--- ВАЖНО: container-тип не фильтруется по force в find_entities_filtered
--- в Factorio 2.0, поэтому ищем только по имени.
+-- Public API for labels.lua.
+-- IMPORTANT: find_entities_filtered does not filter the container type by force
+-- in Factorio 2.0, so search by name only.
 function M.get_stats()
   local count = 0
   for _, surface in pairs(game.surfaces) do

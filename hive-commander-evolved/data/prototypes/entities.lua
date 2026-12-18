@@ -224,7 +224,7 @@ pollution_gen.icons = nil
 tint_sprite(pollution_gen.picture, {r = 0.9, g = 0.2, b = 0.0, a = 1})
 lock_decon(pollution_gen)
 
--- ── Proxy (гнёзда, черви) ──
+-- ── Proxies (worms) ──
 local function make_proxy(name, color, footprint, selection, anim_override)
   local proxy = table.deepcopy(lab_proto)
   proxy.name = name
@@ -296,7 +296,7 @@ drone.movement_speed = hive_worker.movement_speed * 0.8
 drone.collision_mask = {layers = {}}
 
 -- ============================================
--- ЮНИТЫ УЛЬЯ (кусаки / плеваки)
+-- HIVE UNITS (biters / spitters)
 -- ============================================
 local HIVE_UNIT_STATS =
 {
@@ -407,7 +407,7 @@ for _, u in pairs(hive_units) do
 end
 
 -- ============================================
--- ── БАРАКИ УЛЬЯ ──
+-- ── SPAWNING POOL ──
 -- ============================================
 local barracks = table.deepcopy(assembling_proto)
 barracks.name = "hm-hive-barracks"
@@ -435,7 +435,7 @@ barracks.next_upgrade = nil
 lock_decon(barracks)
 
 -- ============================================
--- ── АЛТАРЬ МУТАЦИИ ──
+-- ── MUTATION ALTAR ──
 -- ============================================
 local altar = table.deepcopy(assembling_proto)
 altar.name = "hm-mutation-altar"
@@ -462,7 +462,7 @@ altar.next_upgrade = nil
 lock_decon(altar)
 
 -- ============================================
--- ── ТОКСИЧНЫЙ НАРОСТ ──
+-- ── SPORE BLOOM ──
 -- ============================================
 local toxic_growth = table.deepcopy(data.raw["container"]["iron-chest"])
 toxic_growth.name = "hm-toxic-growth"
@@ -490,11 +490,11 @@ lock_decon(toxic_growth)
 data:extend({barracks, altar, toxic_growth})
 
 -- ============================================
--- ── НЕВИДИМЫЙ МАРКЕР ПОВЫШЕНИЯ УЗЛА ──
+-- ── INVISIBLE NODE PROMOTION MARKER ──
 -- ============================================
--- Нужен только для того, чтобы предмет hm-promote-node был placeable
--- и срабатывал on_built_entity. В момент постройки уничтожается,
--- а promote.lua выполняет само действие.
+-- Only needed so that the hm-promote-node item is placeable
+-- and triggers on_built_entity. It is destroyed the moment it is built,
+-- and promote.lua carries out the action itself.
 local promote_marker = table.deepcopy(data.raw["container"]["iron-chest"])
 promote_marker.name = "hm-promote-node-marker"
 promote_marker.localised_name = {"entity-name.hm-promote-node-marker"}

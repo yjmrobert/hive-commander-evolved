@@ -1,12 +1,12 @@
--- Демонтаж зданий силами юнитов (Alt+ПКМ).
+-- Demolishing buildings with units (Alt+Right Click).
 --
--- Игрок: наводит курсор на hm-* здание → Alt+ПКМ.
--- Мод: находит ближайшего выделенного кусака (или ближайшего вообще) →
--- посылает его к зданию → когда кусак подошёл (<= 5 тайлов) — сносит
--- здание, возвращает 50% стоимости в инвентарь игрока.
+-- Player: points the cursor at an hm-* building, then Alt+Right Click.
+-- Mod: finds the nearest selected biter (or the nearest at all), then
+-- sends it to the building; when the biter is within 5 tiles it demolishes
+-- the building and refunds 50% of the cost.
 --
--- Работает только для тех же зданий, что сносятся из GUI (shared.demolish).
--- Улей (anchor) не сносится — защищён.
+-- Works only for the buildings that can be demolished from the GUI (shared.demolish).
+-- The hive (anchor) cannot be demolished: it is protected.
 
 local shared = require("shared")
 local State  = require("script.state")
@@ -15,7 +15,7 @@ local Cost   = require("script.cost")
 local M = {}
 
 local ARRIVAL_RADIUS_TILES = 5
-local JOB_TIMEOUT_TICKS = 60 * 60   -- 60 секунд
+local JOB_TIMEOUT_TICKS = 60 * 60   -- 60 seconds
 
 local function dbg(msg)
   if not shared.feature_enabled("hm-debug-telemetry") then return end
@@ -32,7 +32,7 @@ local function is_demolishable(name)
   return shared.demolish and shared.demolish.costs and shared.demolish.costs[name] ~= nil
 end
 
--- Находит здание улья под курсором в небольшом радиусе.
+-- Finds a hive building under the cursor within a small radius.
 local function find_target_under_cursor(surface, pos)
   if not (surface and pos) then return nil end
   local found = surface.find_entities_filtered{position = pos, radius = 2}
@@ -42,12 +42,12 @@ local function find_target_under_cursor(surface, pos)
   return nil
 end
 
--- Ищет ближайшего подходящего кусака к `target`. Приоритет: выделенные
--- юниты игрока. Если никого не выделено — берём любого кусака в радиусе
--- 100 тайлов, кроме рабочего.
+-- Finds the nearest suitable biter to `target`. Priority: the player's
+-- selected units. If none are selected, take any biter within
+-- 100 tiles, except workers.
 local function find_best_unit(player, target)
   local candidates = {}
-  -- 1. Выделенные
+  -- 1. Selected
   local ok, selected = pcall(function()
     return remote.call("unit_control", "get_selected_units", player.index)
   end)
@@ -59,7 +59,7 @@ local function find_best_unit(player, target)
     end
   end
 
-  -- 2. Если выделенных нет — ищем рядом с целью
+  -- 2. If none are selected, search near the target
   if #candidates == 0 then
     local surface = player.surface
     local nearby = surface.find_entities_filtered{
@@ -77,7 +77,7 @@ local function find_best_unit(player, target)
 
   if #candidates == 0 then return nil end
 
-  -- Выбираем ближайшего к цели
+  -- Pick the one nearest to the target
   local best, best_d2
   for _, u in pairs(candidates) do
     local dx = u.position.x - target.position.x
@@ -91,7 +91,7 @@ local function find_best_unit(player, target)
   return best
 end
 
--- Отдаёт приказ идти к цели и регистрирует задание.
+-- Orders the unit to walk to the target and registers the job.
 local function issue_order(player, unit, target)
   local commandable = unit.commandable
   if not commandable then return false end
@@ -112,7 +112,7 @@ local function issue_order(player, unit, target)
   return true
 end
 
--- Обработчик Alt+ПКМ.
+-- Alt+Right Click handler.
 function M.on_alt_right_click(event)
   local player = game.get_player(event.player_index)
   if not (player and player.valid) then return end
@@ -128,28 +128,28 @@ function M.on_alt_right_click(event)
 
   local unit = find_best_unit(player, target)
   if not unit then
-    player.print("Нет кусаков для сноса. Выдели юнитов и попробуй снова.")
+    player.print("No biters to demolish with. Select some units and try again.")
     return
   end
 
-  -- Если на эту цель уже висит задание — не дублируем.
+  -- If this target already has a job, do not duplicate it.
   local jobs = get_jobs()
   for _, j in pairs(jobs) do
     if j.entity == target then
-      player.print("Уже идёт снос этого здания.")
+      player.print("This building is already being demolished.")
       return
     end
   end
 
   if issue_order(player, unit, target) then
-    player.print({"", "Кусак идёт сносить ",
+    player.print({"", "A biter is on its way to demolish ",
                   {"entity-name." .. target.name}})
     dbg(("order player=%d unit=%d target=%s")
         :format(player.index, unit.unit_number, target.name))
   end
 end
 
--- Тик: проверяем, кто дошёл до цели.
+-- Tick: check who has reached the target.
 function M.tick()
   local jobs = get_jobs()
   if not next(jobs) then return end
@@ -159,24 +159,24 @@ function M.tick()
     local unit   = job.unit
     local entity = job.entity
 
-    -- Юнит умер или потерян
+    -- Unit died or was lost
     if not (unit and unit.valid) then
       jobs[unit_number] = nil
       dbg(("cancel unit=%d reason=unit_lost"):format(unit_number))
-    -- Здание исчезло (уже снесено)
+    -- Building is gone (already demolished)
     elseif not (entity and entity.valid) then
       jobs[unit_number] = nil
       dbg(("cancel unit=%d reason=entity_lost"):format(unit_number))
-    -- Тайм-аут
+    -- Timeout
     elseif now > (job.deadline or 0) then
       jobs[unit_number] = nil
       dbg(("cancel unit=%d reason=timeout"):format(unit_number))
     else
-      -- Проверяем расстояние
+      -- Check the distance
       local dx = unit.position.x - entity.position.x
       local dy = unit.position.y - entity.position.y
       if dx*dx + dy*dy <= ARRIVAL_RADIUS_TILES * ARRIVAL_RADIUS_TILES then
-        -- Сносим!
+        -- Demolish!
         local refund = Cost.refund(shared.demolish.costs[entity.name], shared.demolish.pct or 0.5)
         local player = game.get_player(job.player_index)
         local name = entity.name

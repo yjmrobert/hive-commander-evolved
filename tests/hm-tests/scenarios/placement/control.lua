@@ -51,6 +51,22 @@ if role ~= "hive" then
     p.opened = game.create_inventory(10)
     log("[hm-test] opened " .. tostring(p.opened and p.opened.object_name))
     check(p.force.name == "player", "on the engineer force")
+    check(p.is_shortcut_available("hm-orbital-drop"), "engineer has the orbital drop")
+    remote.call("hm_test", "event", "on_lua_shortcut", {player_index = 1, prototype_name = "hm-orbital-drop"})
+    check(p.cursor_stack.valid_for_read and p.cursor_stack.name == "hm-orbital-drop", "the shortcut hands over the drop marker")
+    p.build_from_cursor{position = {-20, -20}}
+  end
+  steps[70] = function(p)
+    local area = {{-23, -23}, {-17, -17}}
+    local turrets = p.surface.find_entities_filtered{name = "gun-turret", area = area}
+    check(#turrets == 4 and p.surface.count_entities_filtered{name = "stone-wall", area = area} == 20, "orbital drop lands four turrets in a ring of walls")
+    check(turrets[1] and turrets[1].get_inventory(defines.inventory.turret_ammo).get_item_count() == 25 and turrets[1].force == p.force, "dropped turrets are loaded and belong to the engineer")
+    check(not p.is_shortcut_available("hm-orbital-drop"), "orbital drop is on cooldown")
+    place(p, "hm-orbital-drop", {-40, -20})
+  end
+  steps[80] = function(p)
+    check(p.surface.count_entities_filtered{name = "gun-turret", area = {{-44, -24}, {-36, -16}}} == 0, "no second drop during the cooldown")
+    check(p.surface.count_entities_filtered{name = "hm-orbital-drop-marker"} == 0, "the drop marker never stays on the map")
   end
   steps[100] = function(p) script.finish_test(#fails == 0 and checks > 0) end
 end

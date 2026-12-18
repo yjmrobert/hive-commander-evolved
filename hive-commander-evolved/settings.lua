@@ -21,8 +21,8 @@ data:extend(
     default_value = false,
     order         = "c"
   },
-  -- Правило: hm-здания строятся только на слизи улья.
-  -- Исключения: улей, узлы улья, феромонный вентиль.
+  -- Rule: hm- buildings can only be built on hive creep.
+  -- Exceptions: the hive, hive nodes, the pheromone vent.
   {
     type          = "bool-setting",
     name          = "hm-require-creep-for-builds",
@@ -30,8 +30,8 @@ data:extend(
     default_value = true,
     order         = "b"
   },
-    -- Чит-меню для разработки и тестирования.
-  -- По умолчанию выключено. При включении F8 открывает панель с командами.
+    -- Cheat menu for development and testing.
+  -- Off by default. When on, F8 opens a panel of commands.
   {
     type          = "bool-setting",
     name          = "hm-enable-cheats",
@@ -60,6 +60,16 @@ data:extend(
     minimum_value = 8,
     maximum_value = 256,
     order         = "fb"
+  },
+  -- Minutes between an engineer's orbital drops (four gun turrets in a ring of walls).
+  {
+    type          = "int-setting",
+    name          = "hm-orbital-drop-cooldown",
+    setting_type  = "runtime-global",
+    default_value = 5,
+    minimum_value = 1,
+    maximum_value = 120,
+    order         = "g"
   },
   -- Debug telemetry. When off, Telemetry.flush_* is a no-op and the
   -- script-output/hm-debug.txt file stays untouched. Default off so end

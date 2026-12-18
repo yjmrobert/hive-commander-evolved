@@ -16,6 +16,24 @@ remote.add_interface("hm_test", {
     local r = test_modules[module][fn](...)
     if type(r) ~= "table" and type(r) ~= "function" then return r end
   end,
+  -- Send the mod one event, as the game would.
+  event = function(name, data)
+    data.tick = game.tick
+    script.get_event_handler(defines.events[name])(data)
+  end,
+  -- Click one button by name; false if it is not on screen.
+  click = function(player_index, name)
+    local p = game.get_player(player_index)
+    for _, root in pairs({"top", "left", "center", "screen", "relative"}) do
+      for _, b in pairs(buttons(p.gui[root], {})) do
+        if b.valid and b.name == name then
+          script.get_event_handler(defines.events.on_gui_click)({player_index = player_index, element = b, button = defines.mouse_button_type.left, tick = game.tick})
+          return true
+        end
+      end
+    end
+    return false
+  end,
   -- Click every button of this mod that is on screen, except `skip`.
   click_all = function(player_index, skip)
     local p, n = game.get_player(player_index), 0

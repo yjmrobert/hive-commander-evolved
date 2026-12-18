@@ -119,7 +119,7 @@ techs[#techs + 1] =
   unit = { count = shared.supremacy.research_packs, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}} }
 }
 
--- Бараки улья
+-- Spawning Pool
 techs[#techs + 1] =
 {
   type = "technology",
@@ -136,7 +136,7 @@ techs[#techs + 1] =
   unit = {count = 100, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Алтарь мутации
+-- Mutation Altar
 techs[#techs + 1] =
 {
   type = "technology",
@@ -153,7 +153,7 @@ techs[#techs + 1] =
   unit = {count = 200, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Токсичный нарост
+-- Spore Bloom
 techs[#techs + 1] =
 {
   type = "technology",
@@ -170,7 +170,7 @@ techs[#techs + 1] =
   unit = {count = 300, time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Технология: Разрушитель улья (открывает и найм, и призыв)
+-- Technology: Hive Destroyer (unlocks both recruiting and summoning)
 techs[#techs + 1] =
 {
   type = "technology",
@@ -181,7 +181,7 @@ techs[#techs + 1] =
     {
       icon = "__space-age__/graphics/icons/small-demolisher.png",
       icon_size = 64,
-      scale = 4.0, -- Увеличиваем прямоугольную иконку до размера 256x256
+      scale = 4.0, -- Scale the rectangular icon up to 256x256
     }
   },
   order = "z[hive]-k[destroyer]",
@@ -196,7 +196,7 @@ techs[#techs + 1] =
   unit = {count = 1000, time = 10, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Ярость роя
+-- Swarm Fury
 techs[#techs + 1] =
 {
   type = "technology",
@@ -218,7 +218,7 @@ techs[#techs + 1] =
   unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Быстрые лапы
+-- Fast Legs
 techs[#techs + 1] =
 {
   type = "technology",
@@ -236,7 +236,7 @@ techs[#techs + 1] =
   unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Регенерация
+-- Regeneration
 techs[#techs + 1] =
 {
   type = "technology",
@@ -254,7 +254,7 @@ techs[#techs + 1] =
   unit = {count_formula = "2^(L-1)*100", time = 5, ingredients = {{shared.items.pollution_science_pack, 1}}}
 }
 
--- Едкая слюна
+-- Caustic Saliva
 techs[#techs + 1] =
 {
   type = "technology",

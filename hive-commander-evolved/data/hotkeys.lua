@@ -151,7 +151,7 @@ local shift_right_click =
 }
 
 -- ============================================
--- Группы юнитов: ALT+1..9 назначить, 1..9 выбрать.
+-- Unit groups: Ctrl+1..9 assign, Alt+1..9 select.
 -- ============================================
 local group_hotkeys = {}
 for i = 1, 9 do
@@ -159,7 +159,7 @@ for i = 1, 9 do
   {
     type = "custom-input",
     name = "hm-group-assign-" .. i,
-    localised_name = {"Группа " .. i .. ": назначить (Ctrl+" .. i .. ")"},
+    localised_name = "Group " .. i .. ": assign (Ctrl+" .. i .. ")",
     key_sequence = "CONTROL + " .. i,
     consuming = "game-only",
     order = "zz[hm-group-assign-" .. i .. "]"
@@ -168,7 +168,7 @@ for i = 1, 9 do
   {
     type = "custom-input",
     name = "hm-group-select-" .. i,
-    localised_name = {"Группа " .. i .. ": выбрать (Alt+" .. i .. ")"},
+    localised_name = "Group " .. i .. ": select (Alt+" .. i .. ")",
     key_sequence = "ALT + " .. i,
     consuming = "game-only",
     order = "zz[hm-group-select-" .. i .. "]"
@@ -176,26 +176,26 @@ for i = 1, 9 do
 end
 
 -- ============================================
--- Alt+ПКМ — приказ выделенному кусаку снести здание.
+-- Alt+Right Click: order the selected biter to demolish a building.
 -- ============================================
 local alt_right_click =
 {
   type           = "custom-input",
   name           = "alt-right-click",
-  localised_name = "Приказ: снести здание (Alt+ПКМ)",
+  localised_name = "Order: demolish building (Alt+Right Click)",
   key_sequence   = "ALT + mouse-button-2",
   consuming      = "game-only",
   order          = "zz-alt-right-click",
 }
 
 -- ============================================
--- Alt+E — Призыв боевого червя из Space Age.
+-- Alt+E: summon the war worm from Space Age.
 -- ============================================
 local summon_demolisher =
 {
   type           = "custom-input",
   name           = "hm-summon-demolisher",
-  localised_name = "Способность: Призыв Разрушителя (Alt+E)",
+  localised_name = "Ability: Summon Destroyer (Alt+E)",
   key_sequence   = "ALT + E",
   consuming      = "game-only",
   order          = "zzz[hm-summon]"
@@ -219,27 +219,27 @@ data:extend
   shift_left_click,
   shift_right_click,
   alt_right_click,
-  summon_demolisher,  -- <-- Добавлен сюда
+  summon_demolisher,  -- <-- added here
 }
 
--- Панель бонусов улья: F7.
+-- Hive bonuses panel: F7.
 local bonuses_panel =
 {
   type           = "custom-input",
   name           = "hm-toggle-bonuses",
-  localised_name = "Hive Commander: бонусы улья",
+  localised_name = "Hive Commander: hive bonuses",
   key_sequence   = "F7",
   consuming      = "game-only",
   order          = "zzz[hm-bonuses]"
 }
 data:extend{bonuses_panel}
 
--- Чит-меню: F8. Работает только если в настройках включён hm-enable-cheats.
+-- Cheat menu: F8. Works only when hm-enable-cheats is on in the settings.
 local cheats_menu =
 {
   type           = "custom-input",
   name           = "hm-toggle-cheats",
-  localised_name = "Hive Commander: чит-меню",
+  localised_name = "Hive Commander: cheat menu",
   key_sequence   = "F8",
   consuming      = "game-only",
   order          = "zzz[hm-cheats]"

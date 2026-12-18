@@ -44,7 +44,7 @@ end
 
 function M.is_for_role(entity, role)
   if not (entity and entity.valid) then return false end
-  -- Hive-side internal units (worker и все hm-* юниты) не поглощаются
+  -- Hive-side internal units (the worker and all hm-* units) are not absorbed
   if entity.name == shared.entities.hive_worker then return false end
   if is_hive_owned_unit(entity.name) then return false end
   if has_registered_role(entity.name, role) then return true end

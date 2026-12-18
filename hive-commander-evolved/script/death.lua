@@ -20,7 +20,7 @@ local M = {}
 -- the hive force, then destroy the chest.
 function M.release_hive_contents(entity)
   if not (entity and entity.valid) then return end
-  -- Хвост Разрушителя — удаляем при смерти головы.
+  -- Destroyer tail: removed when the head dies.
   if entity.name == "hm-destroyer" then
     local DT = require("script.destroyer_tail")
     DT.cleanup(entity.unit_number)

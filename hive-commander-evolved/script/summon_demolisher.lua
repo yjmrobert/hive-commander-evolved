@@ -1,7 +1,7 @@
 local M = {}
 
-local SUMMON_COOLDOWN = 300 * 60  -- 5 минут перезарядка
-local SUMMON_DURATION = 120 * 60  -- 2 минуты жизни
+local SUMMON_COOLDOWN = 300 * 60  -- 5 minute cooldown
+local SUMMON_DURATION = 120 * 60  -- lives for 2 minutes
 local GUI_NAME = "hm-summon-flow"
 local BTN_NAME = "hm-summon-btn"
 local TECH_NAME = "hm-destroyer"
@@ -24,16 +24,16 @@ local function update_gui(player)
   if not (player and player.valid) then return end
   if player.force.name ~= "hivemind" then return end
 
-  -- Удаляем старые фреймы, если они остались от прошлых версий
+  -- Remove old frames left over from earlier versions
   local old_screen = player.gui.screen[GUI_NAME]
   if old_screen then old_screen.destroy() end
   local old_flow = player.gui.top[GUI_NAME]
   if old_flow then old_flow.destroy() end
 
-  -- Ищем тот самый флоу, где находятся лейблы (загрязнение, наука, кусаки)
+  -- Find the flow that holds the labels (resources, drones)
   local flow = player.gui.top["hm-pollution-flow"]
   if not flow then
-    return -- Ждём, пока labels.lua создаст лейблы
+    return -- Wait until labels.lua creates the labels
   end
 
   local btn = flow[BTN_NAME]
@@ -45,11 +45,11 @@ local function update_gui(player)
       style   = "slot_button",
       tooltip = {"gui.hm-summon-tooltip"},
     }
-    -- Добавляем отступ слева, чтобы кнопка не прилипала к числу кусак
+    -- Add a left margin so the button does not stick to the number
     btn.style.left_margin = 15
   end
 
-  -- Проверка технологии
+  -- Technology check
   local has_tech = player.force.technologies[TECH_NAME] and player.force.technologies[TECH_NAME].researched
   
   if not has_tech then

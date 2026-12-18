@@ -12,8 +12,8 @@ local Economy   = require("script.economy")
 local M = {}
 
 -- ============================================
--- Правило: hm-здания только на слизи улья.
--- Исключения: улей, узлы улья.
+-- Rule: hm- buildings only on hive creep.
+-- Exceptions: the hive, hive nodes.
 -- ============================================
 local CREEP_EXCEPTIONS =
 {
@@ -22,7 +22,7 @@ local CREEP_EXCEPTIONS =
   [shared.entities.extractor]      = true,
 }
 
--- Hive In Space: какой his-* подчиняется правилу слизи.
+-- Hive In Space: which his-* entities follow the creep rule.
 local HIS_CREEP_GATED = {
   ["his-spore-rocket"] = true,
 }
@@ -105,7 +105,7 @@ local function swap_proxy_for_real(entity, real_name, real_force)
   surface.create_entity{name = real_name, position = pos, force = real_force, raise_built = true}
 end
 
--- Возврат предмета игроку (используется при отказе).
+-- Returns the item to the player (used on refusal).
 local function refund(player_index, item_name)
   if not (player_index and item_name) then return end
   Cost.refund_player_item(player_index, item_name)
@@ -136,8 +136,8 @@ local function charge_and_ghostify(entity, player_index)
 end
 
 -- ============================================================
--- ОБРАБОТКА GHOST-ПОСТАНОВКИ (Shift+LMB / drag)
--- Списывает pollution + проверяет правило слизи.
+-- HANDLING GHOST PLACEMENT (Shift+LMB / drag)
+-- Charges the cost and checks the creep rule.
 -- ============================================================
 -- Placing a ghost uses up no item, so a refused ghost refunds none.
 local function fulfill_ghost(ghost, player_index)
@@ -148,7 +148,7 @@ local function fulfill_ghost(ghost, player_index)
   local is_his = ghost_name:sub(1, 4) == "his-"
   local is_his_creep_gated = HIS_CREEP_GATED[ghost_name] == true
 
-  -- 1. Проверка технологии.
+  -- 1. Technology check.
   local rt = tech_for_ghost(ghost_name)
   if rt then
     local tech = ghost.force.technologies[rt]
@@ -159,7 +159,7 @@ local function fulfill_ghost(ghost, player_index)
     end
   end
 
-  -- 2. Проверка слизи (та же логика, что и для прямой постановки).
+  -- 2. Creep check (same logic as for direct placement).
   if creep_rule_enabled()
      and not CREEP_EXCEPTIONS[ghost_name]
      and (not is_his or is_his_creep_gated)
@@ -169,13 +169,13 @@ local function fulfill_ghost(ghost, player_index)
     return
   end
 
-  -- 3. his-* без правил слизи (Космо-улей) — Hive In Space сам справится.
+  -- 3. his-* without creep rules (Space Hive): Hive In Space handles it.
   if is_his and not is_his_creep_gated then
     Workers.queue(ghost, player_index)
     return
   end
 
-  -- 4. Проверка препятствий.
+  -- 4. Obstacle check.
   if placement_obstructed(ghost) then
     notify(player_index, {"message.hm-placement-obstructed"})
     ghost.destroy()
@@ -200,7 +200,7 @@ local function fulfill_ghost(ghost, player_index)
     end
   end
 
-  -- 6. Всё ок — очередь воркера.
+  -- 6. All good: queue a worker.
   Workers.queue(ghost, player_index)
 end
 
@@ -220,7 +220,7 @@ function M.on_built(event)
   if entity.force.name ~= shared.force_name then return end
   local player_index = event.player_index
 
-  -- hm-promote-node-marker: не ghost-ифицируем, обрабатывает promote.lua.
+  -- hm-promote-node-marker: not turned into a ghost, promote.lua handles it.
   if entity.name == "hm-promote-node-marker" then return end
   log("[hm-build] tick=" .. tostring(game.tick)
     .. " name=" .. tostring(entity.name)
@@ -229,7 +229,7 @@ function M.on_built(event)
     .. " consumed=" .. tostring(event.consumed_items and event.consumed_items.valid or false))
 
   -- ============================================================
-  -- 1. GHOST (Shift+LMB / drag): списываем pollution + проверяем слизь.
+  -- 1. GHOST (Shift+LMB / drag): charge the cost and check creep.
   -- ============================================================
   if entity.type == "entity-ghost" then
     fulfill_ghost(entity, player_index)
@@ -237,24 +237,24 @@ function M.on_built(event)
   end
 
   -- ============================================================
-  -- 2. РЕАЛЬНАЯ СУЩНОСТЬ
+  -- 2. REAL ENTITY
   -- ============================================================
   local is_his = entity.name:sub(1, 4) == "his-"
   local is_his_creep_gated = HIS_CREEP_GATED[entity.name] == true
 
-  -- Определяем источник: игрок vs воркер.
-  -- Воркер материализует с raise_built=true и player_index=nil,
-  -- НО у воркер-материализации НЕ бывает event.consumed_items.
+  -- Work out the source: player or worker.
+  -- A worker materialises with raise_built=true and player_index=nil,
+  -- BUT a worker materialisation never has event.consumed_items.
   local placed_by_player = player_index ~= nil
   if not placed_by_player and event.consumed_items and event.consumed_items.valid then
     placed_by_player = true
   end
 
-  -- his-* (кроме тех, что под правилом слизи) — Hive In Space сам.
+  -- his-* (except those under the creep rule): left to Hive In Space.
   if is_his and not is_his_creep_gated then return end
 
   -- ============================================================
-  -- 2а. ВОРКЕР-МАТЕРИАЛИЗАЦИЯ: только трекаем.
+  -- 2a. WORKER MATERIALISATION: only track it.
   -- ============================================================
   if not placed_by_player then
     local real_name, _ = proxy_info(entity.name)
@@ -276,16 +276,16 @@ function M.on_built(event)
   end
 
   -- ============================================================
-  -- 2б. ПОСТАНОВКА ИГРОКОМ (LMB): правило слизи + списание.
+  -- 2b. PLACED BY A PLAYER (LMB): creep rule and charge.
   -- ============================================================
 
-  -- Улей — особый случай.
+  -- The hive is a special case.
   if entity.name == shared.entities.hive then
     on_anchor_placed(entity, player_index)
     return
   end
 
-  -- Правило слизи.
+  -- Creep rule.
   if creep_rule_enabled()
      and not CREEP_EXCEPTIONS[entity.name]
      and (not is_his or is_his_creep_gated)
@@ -296,7 +296,7 @@ function M.on_built(event)
     return
   end
 
-  -- Препятствия.
+  -- Obstacles.
   if placement_obstructed(entity) then
     refund(player_index, placed_entity_item(entity.name))
     notify(player_index, {"message.hm-placement-obstructed"})
@@ -324,10 +324,10 @@ function M.on_built(event)
     end
   end
 
-  -- Возврат предмета в инвентарь (auto-refund-on-place).
+  -- Return the item to the inventory (auto-refund-on-place).
   refund(player_index, placed_entity_item(entity.name))
 
-  -- Превращаем в ghost и очередь воркера.
+  -- Turn it into a ghost and queue a worker.
   charge_and_ghostify(entity, player_index)
 end
 

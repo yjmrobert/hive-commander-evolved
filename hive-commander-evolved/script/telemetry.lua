@@ -100,8 +100,8 @@ end
 -- transparently if helpers.create_profiler is unavailable for any reason.
 function M.measure(category, fn, ...)
   if not fn then return end
-  -- Если телеметрия выключена (обычная игра) — не создаём profiler'ы.
-  -- Это экономит кучу аллокаций на каждом тике.
+  -- If telemetry is off (a normal game), do not create profilers.
+  -- This saves a lot of allocations every tick.
   if not shared.feature_enabled("hm-debug-telemetry") then
     return fn(...)
   end

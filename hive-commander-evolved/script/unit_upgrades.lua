@@ -1,14 +1,14 @@
--- Фаза 2: бесконечные апгрейды юнитов улья.
+-- Phase 2: infinite upgrades for hive units.
 --
--- Реализованы:
---   * Ярость роя    — только tech-effect (движок), скрипта не требует.
---   * Быстрые лапы  — этот модуль отдаёт множитель, unit_control.lua его применяет.
---   * Регенерация   — per-tick heal по всем юнитам улья (раз в секунду).
---   * Едкая слюна   — on_entity_damaged → трекинг жертвы + кислотный DoT.
+-- Implemented:
+--   * Swarm Fury     - tech effect only (engine), needs no script.
+--   * Fast Legs      - this module gives the multiplier, unit_control.lua applies it.
+--   * Regeneration   - heals all hive units (once a second).
+--   * Caustic Saliva - on_entity_damaged tracks the victim and applies acid damage over time.
 --
--- НЕ реализованы (требуют data-правок или невозможны в рантайме):
---   * Прочность панциря (+HP)  — max_health read-only.
---   * Дальнобойность (+range)  — часть прототипа.
+-- NOT implemented (need data changes or are impossible at runtime):
+--   * Carapace toughness (+HP) - max_health is read-only.
+--   * Range (+range)           - part of the prototype.
 
 local shared    = require("shared")
 local State     = require("script.state")
@@ -17,8 +17,8 @@ local Find = require("script.find")
 
 local M = {}
 
--- ── Уровни технологий ─────────────────────────────────────────────────────
--- tech.level = "следующий уровень для исследования" → завершено уровней = level - 1.
+-- ── Technology levels ──
+-- tech.level is the next level to research, so completed levels = level - 1.
 
 local function tech_level(name)
   local force = Force.get_hive()
@@ -30,8 +30,8 @@ local function tech_level(name)
   return lvl
 end
 
--- Принимает surface (опционально), чтобы учесть планетные множители
--- из Hive In Space (например, замедление на Аквило).
+-- Takes a surface (optional) to account for planet multipliers
+-- from Hive In Space (for example, slowness on Aquilo).
 function M.speed_multiplier(surface)
   local base = 1 + 0.10 * tech_level(shared.technologies.unit_legs)
   if surface and storage.his_planet_speed then
@@ -53,7 +53,7 @@ function M.saliva_dps()
   return 2 + 2 * lvl   -- 4/6/8/10 ... DPS
 end
 
--- ── Регенерация ───────────────────────────────────────────────────────────
+-- ── Regeneration ──
 
 local regen_acc = 0
 
@@ -62,8 +62,8 @@ function M.tick_regen()
   if frac <= 0 then return end
   local force = Force.get_hive()
   if not force then return end
-  -- Раз в секунду лечим всех юнитов улья. find_entities_filtered по одной
-  -- поверхности приемлемо, т.к. технология обычно исследуется поздно.
+  -- Heal all hive units once a second. find_entities_filtered on one
+  -- surface is acceptable, since the technology is usually researched late.
   for _, surface in pairs(game.surfaces) do
     if surface and surface.valid then
       local units = Find.by_type(surface, {"unit"}, force)
@@ -77,7 +77,7 @@ function M.tick_regen()
   end
 end
 
--- ── Едкая слюна (DoT) ─────────────────────────────────────────────────────
+-- ── Caustic Saliva (damage over time) ──
 --
 -- state.acid_dots[victim_unit_number] = {
 --   victim = LuaEntity,
@@ -86,8 +86,8 @@ end
 --   next_tick = uint,
 -- }
 
-local DOT_DURATION_TICKS = 3 * 60     -- 3 секунды
-local DOT_TICK_INTERVAL  = 30         -- применяем раз в 0.5 сек
+local DOT_DURATION_TICKS = 3 * 60     -- 3 seconds
+local DOT_TICK_INTERVAL  = 30         -- applied every 0.5 seconds
 
 function M.on_entity_damaged(event)
   local dps = M.saliva_dps()
@@ -97,7 +97,7 @@ function M.on_entity_damaged(event)
   if not (victim and victim.valid and cause and cause.valid) then return end
   if cause.force.name ~= shared.force_name then return end
   if victim.force and victim.force.name == shared.force_name then return end
-  -- Нейтральные (деревья, камни) — без unit_number, движок их не отдаёт
+  -- Neutrals (trees, rocks) have no unit_number, the engine does not return them
   local uid = victim.unit_number
   if not uid then return end
 
@@ -131,14 +131,14 @@ function M.tick_dots()
   end
 end
 
--- ── Публичный тик ─────────────────────────────────────────────────────────
+-- ── Public tick ──
 
 function M.tick(tick)
-  -- Регенерация — раз в секунду
+  -- Regeneration: once a second
   if tick % 60 == 0 then
     M.tick_regen()
   end
-  -- DoT — каждый тик (быстрый выход, если очередь пуста)
+  -- DoT: every tick (quick exit when the queue is empty)
   M.tick_dots()
 end
 

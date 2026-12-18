@@ -263,7 +263,7 @@ function M.primary_chest_in(hives)
   if not primary then return nil end
   local chest = Hive.get_chest(primary)
   if not chest then
-    -- Fallback: если сундук потерялся, создаём его
+    -- Fallback: if the chest was lost, create it
     Hive.create_chest(primary)
     chest = Hive.get_chest(primary)
   end

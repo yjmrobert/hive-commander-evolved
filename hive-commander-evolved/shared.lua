@@ -79,7 +79,7 @@ shared.technologies =
   mutation_altar = "hm-mutation-altar",
   toxic_growth   = "hm-toxic-growth",
 
-  -- Фаза 2
+  -- Phase 2
   unit_fury   = "hm-unit-fury",
   unit_legs   = "hm-unit-legs",
   unit_regen  = "hm-unit-regen",
@@ -146,7 +146,7 @@ for _, tier in pairs(shared.worm_tiers) do
   shared.ghost_items[shared.worm[tier].ghost] = shared.worm[tier].item
 end
 
--- Hive In Space: Споро-Ракета.
+-- Hive In Space: Spore Rocket.
 shared.build_costs["his-spore-rocket"] = price(5000)
 shared.ghost_items["his-spore-rocket"] = "his-spore-rocket"
 
@@ -157,11 +157,11 @@ shared.economy =
 {
   starting_minerals        = 400,
   starting_drones          = 4,     -- free, with a player's first Hatchery
-  drone_cost               = price(50),
+  drone_cost               = price(75),
   drones_per_hatchery      = 16,    -- mineral drones that still add income
   drones_per_extractor     = 3,
-  minerals_per_drone_per_minute = 45,
-  gas_per_drone_per_minute      = 40,
+  minerals_per_drone_per_minute = 30,
+  gas_per_drone_per_minute      = 25,
   field_range              = 40,    -- tiles from a Hatchery to ore and Extractors
   gas_per_science_pack     = 2,
   bloom_evolution_per_minute = 0.0006,
@@ -280,7 +280,7 @@ shared.creep =
 }
 
 -- ============================================
--- Производство юнитов (очередь в бараке/алтаре)
+-- Unit production (the queue in the Spawning Pool and Mutation Altar)
 -- ============================================
 shared.production =
 {
@@ -288,10 +288,10 @@ shared.production =
 
   recruit_interval_seconds =
   {
-    biter     = {small = 5,  medium = 10, big = 15, behemoth = 20},
-    spitter   = {small = 5,  medium = 10, big = 15, behemoth = 20},
-    pentapod  = {wriggler = 5, strafer = 30, stomper = 60},
-    destroyer = {small = 60, medium = 120, big = 300},
+    biter     = {small = 10, medium = 20, big = 30, behemoth = 45},
+    spitter   = {small = 10, medium = 20, big = 30, behemoth = 45},
+    pentapod  = {wriggler = 10, strafer = 45, stomper = 90},
+    destroyer = {small = 120, medium = 240, big = 480},
   },
 
   upgrade_interval_seconds =
@@ -304,7 +304,7 @@ shared.production =
 }
 
 -- ============================================
--- Демонтаж зданий улья
+-- Demolishing hive buildings
 -- ============================================
 shared.demolish =
 {
@@ -367,7 +367,7 @@ function shared.setting_int(name, default_value)
 end
 
 -- ============================================
--- ДОБАВЛЕНО ИЗ UNIT CONTROL
+-- ADDED FROM UNIT CONTROL
 -- ============================================
 shared.hotkeys =
 {
@@ -397,60 +397,83 @@ shared.unit_tools =
 }
 
 -- ============================================
--- ЮНИТЫ УЛЬЯ
+-- HIVE UNITS
 -- ============================================
 shared.unit_tiers      = {"small", "medium", "big", "behemoth"}
 shared.pentapod_tiers  = {"wriggler", "strafer", "stomper"}
 shared.destroyer_tiers = {"small", "medium", "big"}
 
 -- cost and upgrade_cost are minerals; gas and upgrade_gas are gas. All per unit.
+-- `evolution` is the enemy evolution a unit needs before the hive can spawn it
+-- or upgrade into it. Evolution follows the engineers' pollution and the
+-- hive's Spore Blooms, so the swarm's strength keeps pace with the factory.
 shared.units = {
   biter = {
-    small    = {name = "hm-small-biter",    cost = 10,  gas = 0,  pack = 5, upgrade_to = "hm-medium-biter",   upgrade_cost = 30,  upgrade_gas = 10, upgrade_consume = 5, upgrade_create = 5},
-    medium   = {name = "hm-medium-biter",   cost = 30,  gas = 0,  pack = 5, upgrade_to = "hm-big-biter",      upgrade_cost = 60,  upgrade_gas = 30, upgrade_consume = 5, upgrade_create = 5},
-    big      = {name = "hm-big-biter",      cost = 80,  gas = 20, pack = 3, upgrade_to = "hm-behemoth-biter", upgrade_cost = 120, upgrade_gas = 80, upgrade_consume = 3, upgrade_create = 3},
-    behemoth = {name = "hm-behemoth-biter", cost = 200, gas = 80, pack = 3, upgrade_to = nil,                 upgrade_cost = 0},
+    small    = {name = "hm-small-biter",    evolution = 0,    cost = 25,  gas = 0,   pack = 5, upgrade_to = "hm-medium-biter",   upgrade_cost = 40,  upgrade_gas = 10,  upgrade_consume = 5, upgrade_create = 5},
+    medium   = {name = "hm-medium-biter",   evolution = 0.20, cost = 60,  gas = 10,  pack = 5, upgrade_to = "hm-big-biter",      upgrade_cost = 100, upgrade_gas = 40,  upgrade_consume = 5, upgrade_create = 5},
+    big      = {name = "hm-big-biter",      evolution = 0.50, cost = 150, gas = 50,  pack = 3, upgrade_to = "hm-behemoth-biter", upgrade_cost = 250, upgrade_gas = 150, upgrade_consume = 3, upgrade_create = 3},
+    behemoth = {name = "hm-behemoth-biter", evolution = 0.90, cost = 400, gas = 200, pack = 3, upgrade_to = nil,                 upgrade_cost = 0},
   },
   spitter = {
-    small    = {name = "hm-small-spitter",    cost = 15,  gas = 5,   pack = 5, upgrade_to = "hm-medium-spitter",   upgrade_cost = 40,  upgrade_gas = 20,  upgrade_consume = 5, upgrade_create = 5},
-    medium   = {name = "hm-medium-spitter",   cost = 45,  gas = 15,  pack = 5, upgrade_to = "hm-big-spitter",      upgrade_cost = 80,  upgrade_gas = 50,  upgrade_consume = 5, upgrade_create = 5},
-    big      = {name = "hm-big-spitter",      cost = 120, gas = 50,  pack = 3, upgrade_to = "hm-behemoth-spitter", upgrade_cost = 160, upgrade_gas = 120, upgrade_consume = 3, upgrade_create = 3},
-    behemoth = {name = "hm-behemoth-spitter", cost = 300, gas = 120, pack = 3, upgrade_to = nil,                   upgrade_cost = 0},
+    small    = {name = "hm-small-spitter",    evolution = 0.10, cost = 30,  gas = 10,  pack = 5, upgrade_to = "hm-medium-spitter",   upgrade_cost = 50,  upgrade_gas = 20,  upgrade_consume = 5, upgrade_create = 5},
+    medium   = {name = "hm-medium-spitter",   evolution = 0.25, cost = 80,  gas = 30,  pack = 5, upgrade_to = "hm-big-spitter",      upgrade_cost = 120, upgrade_gas = 60,  upgrade_consume = 5, upgrade_create = 5},
+    big      = {name = "hm-big-spitter",      evolution = 0.50, cost = 200, gas = 80,  pack = 3, upgrade_to = "hm-behemoth-spitter", upgrade_cost = 300, upgrade_gas = 200, upgrade_consume = 3, upgrade_create = 3},
+    behemoth = {name = "hm-behemoth-spitter", evolution = 0.90, cost = 500, gas = 250, pack = 3, upgrade_to = nil,                   upgrade_cost = 0},
   },
   pentapod = {
     wriggler = {
-      name = "hm-wriggler", cost = 25, gas = 0, pack = 5,
-      upgrade_to = "hm-strafer", upgrade_cost = 50, upgrade_gas = 40,
+      name = "hm-wriggler", evolution = 0.15, cost = 40, gas = 0, pack = 5,
+      upgrade_to = "hm-strafer", upgrade_cost = 100, upgrade_gas = 80,
       upgrade_consume = 5, upgrade_create = 1,
     },
     strafer = {
-      name = "hm-strafer", cost = 60, gas = 40, pack = 1,
-      upgrade_to = "hm-stomper", upgrade_cost = 100, upgrade_gas = 100,
+      name = "hm-strafer", evolution = 0.40, cost = 120, gas = 80, pack = 1,
+      upgrade_to = "hm-stomper", upgrade_cost = 200, upgrade_gas = 200,
       upgrade_consume = 3, upgrade_create = 1,
     },
     stomper = {
-      name = "hm-stomper", cost = 150, gas = 100, pack = 1,
+      name = "hm-stomper", evolution = 0.70, cost = 300, gas = 200, pack = 1,
       upgrade_to = nil, upgrade_cost = 0,
     },
   },
 }
-
--- Destroyer — три тира управляемого червя, отдельная категория.
 shared.units.destroyer = {
   small = {
-    name = "hm-destroyer-small", cost = 500, gas = 250, pack = 1,
-    upgrade_to = "hm-destroyer-medium", upgrade_cost = 1000, upgrade_gas = 500,
+    name = "hm-destroyer-small", evolution = 0.50, cost = 800, gas = 400, pack = 1,
+    upgrade_to = "hm-destroyer-medium", upgrade_cost = 1500, upgrade_gas = 750,
     upgrade_consume = 1, upgrade_create = 1,
   },
   medium = {
-    name = "hm-destroyer-medium", cost = 1500, gas = 750, pack = 1,
-    upgrade_to = "hm-destroyer-big", upgrade_cost = 2000, upgrade_gas = 1000,
+    name = "hm-destroyer-medium", evolution = 0.70, cost = 2000, gas = 1000, pack = 1,
+    upgrade_to = "hm-destroyer-big", upgrade_cost = 3000, upgrade_gas = 1500,
     upgrade_consume = 1, upgrade_create = 1,
   },
   big = {
-    name = "hm-destroyer-big", cost = 4000, gas = 2000, pack = 1,
+    name = "hm-destroyer-big", evolution = 0.90, cost = 5000, gas = 2500, pack = 1,
     upgrade_to = nil, upgrade_cost = 0,
   },
+}
+
+-- Evolution needed for a unit, by entity name.
+shared.unit_evolution = {}
+for _, tiers in pairs(shared.units) do
+  for _, info in pairs(tiers) do shared.unit_evolution[info.name] = info.evolution or 0 end
+end
+
+-- ============================================
+-- Orbital drop: the engineers' answer to the swarm
+-- ============================================
+shared.orbital_drop =
+{
+  item             = "hm-orbital-drop",
+  marker           = "hm-orbital-drop-marker",
+  shortcut         = "hm-orbital-drop",
+  cooldown_setting = "hm-orbital-drop-cooldown",   -- minutes, per player
+  turret           = "gun-turret",
+  wall             = "stone-wall",
+  magazines        = 25,                            -- per turret
+  ammo             = {"uranium-rounds-magazine", "piercing-rounds-magazine", "firearm-magazine"},
+  impact_damage    = 300,                           -- to hive things under the drop
 }
 
 return shared

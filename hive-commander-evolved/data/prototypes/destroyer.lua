@@ -1,5 +1,5 @@
--- Три тира управляемого червя улья на спрайтах Lavaslug.
--- Добавлено: звуки, смерть с дымом, плавание в воде/лаве, разрушение ландшафта.
+-- Three tiers of the hive's controllable worm, on Lavaslug sprites.
+-- Added: sounds, death with smoke, swimming in water and lava, terrain destruction.
 
 local shared = require("shared")
 local util = require("util")
@@ -71,14 +71,14 @@ local function dummy_attack(scale_mult, kind, order)
 end
 
 -- ============================================
--- ГЕНЕРАЦИЯ ТИРОВ
+-- TIER GENERATION
 -- ============================================
 for _, t in ipairs(TIERS) do
   local suffix = "-" .. t.tier
   local layout = LAYOUT[t.tier]
   local STEP   = 10
 
-  -- ГОЛОВА
+  -- HEAD
   local head = table.deepcopy(base_unit)
   head.name                  = "hm-destroyer" .. suffix
   head.localised_name        = {"entity-name.hm-destroyer" .. suffix}
@@ -92,7 +92,7 @@ for _, t in ipairs(TIERS) do
   head.icon_size             = 64
   head.collision_mask        = {layers = {player = true, object = true}}
 
-  -- Звуки.
+  -- Sounds.
   head.working_sound = {
     sound = {
       filename = "__space-age__/sound/enemies/demolisher/demolisher-moves.ogg",
@@ -109,7 +109,7 @@ for _, t in ipairs(TIERS) do
     aggregation = { max_count = 1, remove = true, count_already_playing = true },
   }
 
-  -- Смерть: облако дыма из ванильной базы (гарантированно существует).
+  -- Death: a smoke cloud from the vanilla base (guaranteed to exist).
   head.dying_trigger_effect = {
     {
       type                        = "create-trivial-smoke",
@@ -153,7 +153,7 @@ for _, t in ipairs(TIERS) do
   }
   data:extend{head}
 
-  -- СЕГМЕНТЫ
+  -- SEGMENTS
   for i = 1, layout.segments do
     local order = -i * STEP
     local seg = table.deepcopy(base_unit)
@@ -164,7 +164,7 @@ for _, t in ipairs(TIERS) do
     seg.vision_distance       = 1
     seg.distraction_cooldown  = 999999
     seg.selectable_in_game    = false
-    seg.not_controllable      = true  -- <-- ДОБАВИТЬ ЭТО
+    seg.not_controllable      = true  -- <-- keep
     seg.flags                 = {"not-blueprintable", "not-deconstructable", "hide-alt-info"}
     seg.run_animation         = { layers = segment_layers(t.scale_mult, order) }
     seg.icon                  = "__base__/graphics/icons/small-biter.png"
@@ -178,7 +178,7 @@ for _, t in ipairs(TIERS) do
     data:extend{seg}
   end
 
-  -- ХВОСТЫ
+  -- TAILS
   for i = 1, layout.tails do
     local order = -(layout.segments + i) * STEP
     local tail = table.deepcopy(base_unit)
@@ -189,7 +189,7 @@ for _, t in ipairs(TIERS) do
     tail.vision_distance       = 1
     tail.distraction_cooldown  = 999999
     tail.selectable_in_game    = false
-    tail.not_controllable      = true  -- <-- ДОБАВИТЬ ЭТО
+    tail.not_controllable      = true  -- <-- keep
     tail.flags                 = {"not-blueprintable", "not-deconstructable", "hide-alt-info"}
     tail.run_animation         = { layers = tail_layers(t.scale_mult, order) }
     tail.icon                  = "__base__/graphics/icons/small-biter.png"

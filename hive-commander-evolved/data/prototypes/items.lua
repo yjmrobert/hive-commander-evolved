@@ -78,7 +78,7 @@ local prototypes = {
   },
 }
 
--- Destroyer: три тира червя.
+-- Destroyer: three tiers of worm.
 for _, tier in ipairs({"small", "medium", "big"}) do
   prototypes[#prototypes + 1] = {
     type = "item",
@@ -114,7 +114,7 @@ pollution_science.order = "z[hive]-g[pollution-science]"
 pollution_science.icons = {{icon = science_proto.icon, icon_size = science_proto.icon_size, tint = {r = 0.3, g = 0.7, b = 0.2, a = 1}}}
 prototypes[#prototypes + 1] = pollution_science
 
--- Скрытые hm-creature-* предметы.
+-- Hidden hm-creature-* items.
 for unit_name, unit in pairs(data.raw.unit) do
   local creature_item = {
     type = "item", name = shared.creature_item_name(unit_name),

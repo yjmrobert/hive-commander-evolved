@@ -7,8 +7,8 @@ You play a hive mind, not an engineer. You direct biters instead of crafting cir
 This section replaces everything below that describes pollution as money, absorbing biters, recruitment from wild nests, the Chemical Hive, buildable spawners and Attraction Reach. Those are gone.
 
 - The hive has two resources, **minerals** and **gas**, held in one pool shared by the whole hive force. The player never handles them as items.
-- **Drones** gather both. Each drone belongs to a Hatchery and has one job, minerals or gas. Income is paid once a second from the number of working drones: 45 minerals or 40 gas a minute each.
-- A finished Hatchery gets 4 free drones (a promoted one gets none) and a new director gets 400 minerals. More drones cost 50 minerals at the Hatchery.
+- **Drones** gather both. Each drone belongs to a Hatchery and has one job, minerals or gas. Income is paid once a second from the number of working drones: 30 minerals or 25 gas a minute each.
+- A finished Hatchery gets 4 free drones (a promoted one gets none) and a new director gets 400 minerals. More drones cost 75 minerals at the Hatchery.
 - **Mineral fields** are any ore within 40 tiles of a Hatchery. Gathering never uses the ore up. With no ore in range the Hatchery's mineral drones earn nothing.
 - **Saturation**: only the first 16 mineral drones of a Hatchery earn. More income means a second Hatchery (Promote Node) near fresh ore.
 - **Gas** comes from an **Extractor**, which can only be grown on a fluid patch (a gas vent) and needs no creep. An Extractor holds 3 drones, taken from a Hatchery within 40 tiles.
@@ -16,6 +16,8 @@ This section replaces everything below that describes pollution as money, absorb
 - The Evolution Chamber buys its science packs with gas (2 a pack), only while something is being researched.
 - Pollution is not money. Spore Blooms still pollute, and each also pushes enemy evolution up, which is what gates Creep Tumors.
 - The Evolution Chamber, Extractor and Spawning Pool unlock when the first Hatchery finishes.
+- Each unit has an evolution gate (`shared.units[..].evolution`): the hive cannot spawn it or upgrade into it until enemy evolution on that surface reaches it.
+- Engineers have an orbital drop on a per-player cooldown: four loaded gun turrets inside a ring of walls, placed within build reach.
 
 ## Player flow
 

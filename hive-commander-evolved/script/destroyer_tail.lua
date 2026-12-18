@@ -1,4 +1,4 @@
--- Змейка + skin-частицы между сегментами + разрушение ландшафта + звуки.
+-- Snake, skin particles between segments, terrain destruction and sounds.
 
 local M = {}
 
@@ -149,8 +149,8 @@ local function point_on_trail(trail, dist)
   return {x = last.x + dx / d * remain, y = last.y + dy / d * remain}
 end
 
--- Skin-заплатки: рисуем несколько кадров между соседними звеньями.
--- Чёрные линии между сегментами.
+-- Skin patches: draw a few frames between neighbouring links.
+-- Black lines between the segments.
 local function draw_connectors(rec)
   local head = rec.head
   if not (head and head.valid) then return end
@@ -177,7 +177,7 @@ local function draw_connectors(rec)
 end
 
 -- ============================================
--- Публичное API
+-- Public API
 -- ============================================
 
 function M.spawn_tail(head)
@@ -261,7 +261,7 @@ function M.cleanup(head)
   end
 end
 
--- Разрушение ландшафта + частицы при разрушении.
+-- Terrain destruction, with particles.
 function M.break_terrain()
   if game.tick % BREAK_INTERVAL ~= 0 then return end
   local state = get_state()
@@ -273,10 +273,10 @@ function M.break_terrain()
       local surface = head.surface
       local pos = head.position
       
-      -- Радиус 6: достаточно для скалы, но не слишком далеко
+      -- Radius 6: enough for a cliff, but not too far
       local area = {{pos.x - 2, pos.y - 2}, {pos.x + 2, pos.y + 2}}
 
-      -- 1. Ломаем скалы (только через destroy и с эффектом пыли)
+      -- 1. Break cliffs (only through destroy, with a dust effect)
       local cliffs = surface.find_entities_filtered{ area = area, type = "cliff" }
       for _, c in pairs(cliffs) do
         if c.valid then
@@ -285,7 +285,7 @@ function M.break_terrain()
         end
       end
 
-      -- 2. Ломаем деревья и камни
+      -- 2. Break trees and rocks
       local naturals = surface.find_entities_filtered{
         area = area, type = {"tree", "simple-entity"},
       }
@@ -298,7 +298,7 @@ function M.break_terrain()
         end
       end
 
-      -- 3. Давим юнитов под собой
+      -- 3. Crush units underneath
       local units = surface.find_entities_filtered{
         area = area, type = {"unit", "spider-unit"},
       }
@@ -381,13 +381,13 @@ function M.tick()
     for _, k in ipairs(to_remove) do state[k] = nil end
   end
 
-  -- Skin-заплатки поверх чёрного.
+  -- Skin patches over the black.
   for _, rec in pairs(get_state()) do
     if rec.head and rec.head.valid then draw_connectors(rec) end
   end
 end
 
--- Регистрируем ВСЕ сегменты и хвосты как невыделяемые в Unit Control.
+-- Register ALL segments and tails as unselectable in Unit Control.
 function M.register_unselectable()
   pcall(function()
     for name, proto in pairs(prototypes.entity) do

@@ -654,7 +654,7 @@ local unit_selection = function(event)
   if not (player and player.valid) then return end
   if not is_hive_player(player) then return end
 
-  -- Жёсткий runtime-фильтр: только unit / spider-unit.
+  -- Strict runtime filter: only unit / spider-unit.
   local filtered = {}
   local has_structure = false
   for i = 1, #entities do
@@ -669,7 +669,7 @@ local unit_selection = function(event)
   end
 
   if #filtered == 0 then
-    -- Если в рамку попали только здания — снимаем выделение полностью.
+    -- If only buildings fell inside the box, clear the selection completely.
     if has_structure then clear_selected_units(event.player_index) end
     return
   end
@@ -1318,7 +1318,7 @@ unit_control.events =
 }
 
 -- ============================================
--- Группы юнитов: Alt+1..9 назначить, 1..9 выбрать.
+-- Unit groups: Ctrl+1..9 assign, Alt+1..9 select.
 -- ============================================
 local function assign_unit_group(player_index, n)
   local player = game.get_player(player_index)
@@ -1332,7 +1332,7 @@ local function assign_unit_group(player_index, n)
   end
   script_data.unit_groups[player_index] = script_data.unit_groups[player_index] or {}
   script_data.unit_groups[player_index][n] = new_set
-  player.print({"", "Группа ", tostring(n), ": назначено ", tostring(count), " юнитов"})
+  player.print({"", "Group ", tostring(n), ": assigned ", tostring(count), " units"})
 end
 
 local function select_unit_group(player_index, n)
@@ -1341,7 +1341,7 @@ local function select_unit_group(player_index, n)
   local gset = script_data.unit_groups[player_index]
                  and script_data.unit_groups[player_index][n]
   if not gset then
-    player.print({"", "Группа ", tostring(n), " пуста"})
+    player.print({"", "Group ", tostring(n), " is empty"})
     return
   end
   local entities = {}
@@ -1352,13 +1352,13 @@ local function select_unit_group(player_index, n)
     end
   end
   if #entities == 0 then
-    player.print({"", "Группа ", tostring(n), " пуста (все юниты погибли)"})
+    player.print({"", "Group ", tostring(n), " is empty (all its units died)"})
     return
   end
   clear_selected_units(player_index)
   process_unit_selection(entities, player)
   pcall(function() player.clear_cursor() end)
-  player.print({"", "Группа ", tostring(n), ": ", tostring(#entities), " юнитов"})
+  player.print({"", "Group ", tostring(n), ": ", tostring(#entities), " units"})
 end
 
 for i = 1, 9 do

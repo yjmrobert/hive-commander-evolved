@@ -1,12 +1,12 @@
--- Учёт активных поверхностей. Поверхность считается активной, если
--- на ней есть хотя бы один подключённый игрок (директор или инженер).
--- Тяжёлые сканы мода обрабатывают только активные поверхности.
+-- Tracks active surfaces. A surface is active when
+-- at least one connected player (director or engineer) is on it.
+-- The mod's heavy scans only process active surfaces.
 
 local State = require("script.state")
 
 local M = {}
 
--- Пересобирает список активных поверхностей.
+-- Rebuilds the list of active surfaces.
 function M.recompute()
   local active = {}
   for _, player in pairs(game.connected_players) do
@@ -17,14 +17,14 @@ function M.recompute()
   State.get().active_surfaces = active
 end
 
--- Проверяет, активна ли поверхность сейчас.
+-- Checks whether a surface is active now.
 function M.is_active(surface)
   if not (surface and surface.valid) then return false end
   local active = State.get().active_surfaces
   return active ~= nil and active[surface.index] == true
 end
 
--- Ленивая проверка — пересчитывает не чаще одного раза в 30 тиков.
+-- Lazy check: recomputes at most once every 30 ticks.
 function M.check_now()
   if game.tick % 30 == 0 then
     M.recompute()

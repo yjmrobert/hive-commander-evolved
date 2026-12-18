@@ -163,10 +163,10 @@ function M.on_crafted(event)
   player.print({"message.hm-promote-node-success"})
 end
 
--- Обработчик ЛКМ-постановки маркера. Срабатывает, когда игрок берёт
--- hm-promote-node в руку и кликает по земле в радиусе promotion.search_radius
--- от существующего Узла улья. Маркер мгновенно уничтожается, а сам promote
--- выполняется по той же логике, что и при крафте через меню.
+-- Handler for placing the marker with a left click. Fires when the player takes
+-- hm-promote-node in hand and clicks the ground within promotion.search_radius
+-- of an existing Creep Tumor. The marker is destroyed at once, and the promotion
+-- itself runs by the same logic as crafting from the menu.
 function M.on_built(event)
   local entity = event.entity or event.created_entity
   if not (entity and entity.valid) then return end
@@ -175,7 +175,7 @@ function M.on_built(event)
   local player_index = event.player_index
   local player = player_index and game.get_player(player_index) or nil
 
-  -- Снимаем позицию/поверхность ДО destroy — сам entity инвалидируется.
+  -- Take the position and surface BEFORE destroy: the entity itself becomes invalid.
   local surface = entity.surface
   local pos     = {x = entity.position.x, y = entity.position.y}
 
@@ -183,28 +183,28 @@ function M.on_built(event)
 
   if not (player and player.valid) then return end
 
-  -- 1) Ищем ближайший узел в радиусе.
+  -- 1) Find the nearest node within the radius.
   local node = closest_node(surface, pos)
   if not node then
     player.print({"message.hm-promote-node-no-target", tostring(shared.promotion.search_radius)})
     return
   end
 
-  -- 2) Проверяем, что узел в сети игрока.
+  -- 2) Check that the node is in the player's network.
   local network = Network.resolve_at(node.surface, node.position)
   if not network then
     player.print({"message.hm-promote-node-not-in-network"})
     return
   end
 
-  -- 3) Списываем загрязнение.
+  -- 3) Charge the cost.
   local ok, reason, info = Cost.consume(node.surface, node.position, shared.promotion.cost, 0)
   if not ok then
     Cost.print_charge_failure(player.index, reason, info)
     return
   end
 
-  -- 4) Заменяем узел на улей.
+  -- 4) Replace the node with a hive.
   local hive = swap_node_for_hive(node, player_index)
   if not hive then
     player.print({"message.hm-promote-node-failed"})

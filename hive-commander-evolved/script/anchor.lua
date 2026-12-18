@@ -128,7 +128,7 @@ function M.cancel(entity_or_unit_number)
   end
 end
 
--- !!! ИСПРАВЛЕНО: используем <= вместо < !!!
+-- Uses <= instead of <.
 function M.is_building(hive_record)
   if not hive_record then return false end
   local until_tick = hive_record.building_until_tick

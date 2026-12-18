@@ -1,4 +1,4 @@
--- Чит-меню для разработки. Открывается F8.
+-- Cheat menu for development. Opens with F8.
 
 local shared = require("shared")
 local Find = require("script.find")

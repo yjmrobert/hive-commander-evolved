@@ -1,6 +1,6 @@
--- Pheromone Vent полностью удалён.
--- Этот файл остаётся как заглушка, чтобы require("script.vent") не падал
--- в других модулях (scan.lua, creatures.lua, pheromone.lua).
+-- The Pheromone Vent is removed completely.
+-- This file stays as a stub so that require("script.vent") does not fail
+-- in other modules (scan.lua, creatures.lua, pheromone.lua).
 
 local M = {}
 
@@ -10,8 +10,8 @@ function M.placer_hive(player_index) return nil end
 function M.closest_non_full_for_unit(unit, network) return nil end
 function M.on_mode_crafted(event) end
 
--- Используется pheromone.lua для Release Pheromones (игрок).
--- Остаётся живой — ищет ближайшего врага.
+-- Used by pheromone.lua for Release Pheromones (player).
+-- Still live: finds the nearest enemy.
 function M.find_dispatch_target(surface, position, hive_force)
   if not (surface and surface.valid) then return nil end
   local enemy = surface.find_nearest_enemy{

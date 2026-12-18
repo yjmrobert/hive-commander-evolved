@@ -1,7 +1,7 @@
--- Феромоны и феромонный вентиль полностью удалены в 1.6.0.
--- Файл оставлен как заглушка: main.lua и creatures.lua всё ещё вызывают
+-- Pheromones and the pheromone vent were removed completely in 1.6.0.
+-- The file is kept as a stub: main.lua and creatures.lua still call
 -- Pheromone.reset / Pheromone.tick / Pheromone.on_crafted / consume_disgorge_flag —
--- они теперь no-op, никаких ошибок не вызывают.
+-- they are now no-ops and raise no errors.
 
 local M = {}
 

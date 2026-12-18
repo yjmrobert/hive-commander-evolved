@@ -7,6 +7,8 @@ This is a fork of [Hive Commander](https://mods.factorio.com/mod/Hive_Commander)
 - The hive runs on minerals and gas instead of pollution.
 - Drones gather minerals from ore near a Hatchery, and gas from an Extractor grown on a gas vent.
 - A Hatchery supports 16 mineral drones, so growing your income means growing a second Hatchery.
+- Stronger hive units need enemy evolution, so the swarm grows with the factory.
+- Engineers get an orbital drop on a cooldown: four loaded gun turrets inside a ring of walls.
 - Saves from 1.x do not load in 2.0. Start a new map.
 
 **What's different from the original**
